@@ -15,6 +15,8 @@ Baca juga dokumen di folder `docs/` sebelum mengerjakan fitur baru.
 | Bentuk aplikasi | **PWA (Progressive Web App)** — dapat **dipasang di HP tanpa Play Store/App Store** |
 | Bahasa pemrograman | **Python** (backend Flask) + **JavaScript** (frontend PWA) |
 | Tujuan | Mengelola *cognitive load* siswa agar kemampuan **literasi matematika** meningkat |
+| Model pembelajaran | **Rigorous Mathematical Thinking (RMT)** — Kinard & Kozulin (lihat `docs/DESAIN.md` §11) |
+| Kecerdasan | **Pembimbing Berpikir** berbasis Google Gemini: membimbing proses berpikir bertahap, tidak memberi jawaban akhir |
 | Model pengembangan | ADDIE (Analysis → Design → Development → Implementation → Evaluation) |
 | Dasar kebutuhan | Wawancara siswa S01 (lihat `docs/ANALISIS.md`) |
 
@@ -63,6 +65,8 @@ aplikasi Flask yang **sama persis** dengan di laptop.
 - Di Vercel (`VERCEL=1`), aplikasi **menolak berjalan** tanpa `SECRET_KEY` atau tanpa Supabase (MODE DEMO hanya untuk laptop).
 - Semua input dari klien divalidasi di server (tipe, rentang, panjang teks).
 - Skrip analisis data penelitian di `scripts/` (Python).
+- **AI Gemini hanya dipanggil dari server**: `gemini.py` (satu-satunya file yang menghubungi Gemini) dan `pembimbing.py` (instruksi RMT, pengaman jawaban bocor, petunjuk cadangan — fungsi murni, wajib dites). Kunci `GEMINI_API_KEY` hanya di `.env`/Vercel. Nama siswa **tidak pernah** dikirim ke Gemini. AI **tidak** dipakai di kuis. Tanpa kunci atau `AI_AKTIF=0`, aplikasi tetap jalan dengan petunjuk tersimpan.
+- Tes tidak boleh menghubungi Gemini sungguhan; pakai `create_app(..., klien_ai=AIPalsu())`.
 
 ### 3.4 Database — Supabase
 - Dipakai sebagai database Postgres saja (tanpa Supabase Auth).
@@ -95,7 +99,9 @@ aplikasi Flask yang **sama persis** dengan di laptop.
 │   ├── db.py                   # RepoSupabase (produksi) & RepoMemori (MODE DEMO/tes)
 │   ├── routes.py               # Blueprint /api
 │   ├── penilaian.py            # cek jawaban per tipe soal, hitung skor kuis
-│   └── tests/                  # test_penilaian, test_api, test_soal (cek kunci jawaban), test_pwa, test_vercel
+│   ├── pembimbing.py           # Pembimbing Berpikir: instruksi RMT + CLT, pengaman, petunjuk cadangan
+│   ├── gemini.py               # klien REST Google Gemini (satu-satunya yang memanggil AI)
+│   └── tests/                  # test_penilaian, test_api, test_soal, test_pwa, test_vercel, test_pembimbing
 ├── frontend/                   # ===== JAVASCRIPT (PWA) =====
 │   ├── index.html, offline.html, manifest.webmanifest, service-worker.js
 │   ├── icons/                  # dibuat oleh scripts/buat_ikon.py
@@ -110,9 +116,9 @@ aplikasi Flask yang **sama persis** dengan di laptop.
 │       ├── penilaian.js        # CERMIN backend/penilaian.py (umpan balik langsung)
 │       ├── soal.js             # memuat data/soal.json
 │       ├── ui.js               # pembuat elemen, format angka, localStorage aman
-│       ├── components/         # arrowDiagram, cartesian, functionMachine, stepReveal, hintBox,
+│       ├── components/         # arrowDiagram, cartesian, functionMachine, stepReveal, pembimbingAI,
 │       │                       # feedback, skalaBeban, textHighlighter, soalView
-│       ├── modules/            # engine.js, daftar.js, modul0-prasyarat.js … modul6-soal-cerita.js
+│       ├── modules/            # engine.js (alur RMT), daftar.js, modul0-prasyarat.js … modul6-soal-cerita.js
 │       └── pages/              # masuk, beranda, pasang, rangkuman
 ├── data/
 │   └── soal.json               # bank soal bersama (JS + Python)
@@ -146,6 +152,14 @@ Setiap layar/fitur baru **wajib** lolos daftar periksa ini. Kode dalam kurung me
 - [ ] Ada **petunjuk bertingkat** dan **umpan balik yang menjelaskan**, bukan hanya "Benar/Salah".
 - [ ] Tidak ada hiasan, suara, atau animasi yang tidak membantu belajar (redundancy/coherence).
 
+### 5.1 Daftar Periksa Rigorous Mathematical Thinking (RMT)
+
+- [ ] Modul baru punya isian `rmt` (`tujuan`, `makna`, `sehariHari`, `alat`, `transendensi`) → otomatis menjadi langkah *Tujuan & makna* dan *Hubungkan* (MLE: intensionalitas, makna, transendensi).
+- [ ] Konsep dibangun dari **konsep sehari-hari → konsep ilmiah** memakai alat psikologis (diagram, tabel, koordinat, rumus, bahasa matematika).
+- [ ] Latihan dibimbing siklus **Input (memahami) → Elaborasi (merencanakan) → Output (menulis & memeriksa)**; langkah kunci diberi label `siklus` Representasi/Manipulasi/Validasi.
+- [ ] Pembimbing Berpikir **tidak pernah memberi jawaban akhir**; satu langkah + satu pertanyaan per balasan; tidak ada di kuis.
+- [ ] Modul diakhiri **refleksi metakognitif** (skala beban + strategi + kalimat).
+
 ## 6. Konvensi Kode
 
 ### JavaScript
@@ -167,13 +181,13 @@ Setiap layar/fitur baru **wajib** lolos daftar periksa ini. Kode dalam kurung me
 
 ### 7.1 Persiapan (sekali)
 1. Instal **Python 3.11+** dan **VS Code**.
-2. Buat proyek di Supabase → jalankan `supabase/schema.sql` di SQL Editor.
+2. Buat proyek di Supabase → jalankan `supabase/schema.sql` di SQL Editor. Jika database dibuat sebelum kode kelas dihapus, **jalankan ulang** file ini (bagian migrasi di akhir menghapus kolom `siswa.kode_kelas` dan tabel `kelas`; tanpa itu `/api/masuk` gagal 500).
 3. Di folder proyek:
    ```bash
    python -m venv .venv
    .venv\Scripts\activate          # Windows (macOS/Linux: source .venv/bin/activate)
    pip install -r requirements-dev.txt
-   copy .env.example .env          # lalu isi SUPABASE_URL, SUPABASE_SERVICE_KEY, SECRET_KEY
+   copy .env.example .env          # lalu isi SUPABASE_URL, SUPABASE_SERVICE_KEY, SECRET_KEY, GEMINI_API_KEY
    ```
 
 ### 7.2 Menjalankan di laptop
@@ -216,9 +230,10 @@ Langkah deploy:
    - `SUPABASE_URL`
    - `SUPABASE_SERVICE_KEY` (service_role key, rahasia)
    - `SECRET_KEY` (buat dengan `python -c "import secrets; print(secrets.token_hex(32))"`)
+   - `GEMINI_API_KEY` (dari aistudio.google.com, rahasia) — opsional `GEMINI_MODEL`, `AI_AKTIF=0` untuk mematikan AI
    - `COOKIE_SECURE` **tidak perlu** (otomatis HTTPS di Vercel).
 4. Deploy (atau **Redeploy** setelah mengubah environment variable; variabel baru hanya berlaku untuk deploy berikutnya).
-5. Uji: buka `https://<nama-proyek>.vercel.app/api/kesehatan` → harus `"status": "hidup"` dan `"mode_demo": false`.
+5. Uji: buka `https://<nama-proyek>.vercel.app/api/kesehatan` → harus `"status": "hidup"`, `"mode_demo": false`, dan `"ai_aktif": true`.
 
 Setiap `git push` ke cabang utama otomatis membuat deploy baru. Jangan lupa naikkan `VERSI_CACHE` di `service-worker.js` bila ada file frontend yang berubah.
 

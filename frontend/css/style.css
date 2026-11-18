@@ -248,6 +248,28 @@ a.kartu-modul:hover { border-color: var(--utama); }
 .jenis-latihan { background: var(--warna-b-lembut); color: var(--warna-b); }
 .jenis-kuis-soal, .jenis-kuis-hasil { background: var(--warna-fx-lembut); color: var(--warna-fx); }
 .jenis-refleksi { background: var(--warna-a-lembut); color: var(--warna-a); }
+.jenis-tujuan, .jenis-hubungkan { background: var(--info-lembut); color: var(--teks); }
+.label-siklus {
+  display: inline-block; margin-left: 6px;
+  font-size: 0.75rem; font-weight: 600;
+  padding: 1px 8px; border-radius: 999px;
+  border: 1px solid var(--garis); color: var(--teks-redup);
+  vertical-align: middle;
+}
+
+/* ---------------------------------------------------------------- RMT: tujuan & transendensi */
+.kartu-tujuan h3 { font-size: 1rem; margin: 14px 0 4px; }
+.kartu-tujuan h3:first-child { margin-top: 0; }
+.jembatan-konsep {
+  display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center;
+  margin: 12px 0; padding: 10px; border-radius: var(--radius-kecil); background: var(--permukaan-2);
+}
+.sisi-jembatan p { margin: 0; }
+.sisi-jembatan .label-kecil { margin-bottom: 2px; }
+.panah-jembatan { font-size: 1.4rem; font-weight: 700; color: var(--utama); }
+.chip-alat { background: var(--permukaan-2); border: 1px solid var(--garis); color: var(--teks); }
+.aturan-umum { font-weight: 600; }
+.daftar-transendensi li { margin-top: 4px; }
 
 .navigasi-langkah {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
@@ -355,9 +377,41 @@ input:disabled, textarea:disabled { opacity: 0.7; }
 .umpan-salah { background: var(--salah-lembut); border-left: 5px solid var(--salah); }
 .umpan-info { background: var(--info-lembut); border-left: 5px solid var(--utama); }
 
-.petunjuk { margin: 8px 0; }
-.tombol-petunjuk { background: var(--peringatan-lembut); color: var(--teks); }
-.daftar-petunjuk li { margin-top: 6px; }
+/* Pembimbing Berpikir (RMT: Input → Elaborasi → Output) */
+.pembimbing { margin: 8px 0; }
+.tombol-pembimbing { background: var(--peringatan-lembut); color: var(--teks); }
+.panel-pembimbing {
+  margin-top: 8px; padding: 12px;
+  border: 1px solid var(--garis); border-radius: var(--radius-kecil);
+  background: var(--permukaan);
+}
+.pengantar-pembimbing { font-weight: 600; margin-top: 0; }
+.pilihan-tahap { display: grid; gap: 6px; }
+.tombol-tahap {
+  justify-content: flex-start; text-align: left;
+  background: var(--permukaan-2); color: var(--teks); border: 1px solid var(--garis);
+}
+.tombol-tahap.dipilih { border-color: var(--utama); box-shadow: inset 4px 0 0 var(--utama); }
+.nomor-tahap { font-weight: 700; color: var(--utama); }
+.balasan-pembimbing {
+  margin: 10px 0; padding: 10px 12px;
+  border-left: 5px solid var(--utama); border-radius: var(--radius-kecil);
+  background: var(--info-lembut);
+}
+.balasan-pembimbing p { margin: 0 0 6px; }
+.balasan-pembimbing p:last-child { margin-bottom: 0; }
+.fase-pembimbing { font-size: 0.8rem; font-weight: 700; color: var(--teks-redup); text-transform: uppercase; letter-spacing: 0.03em; }
+.pertanyaan-pembimbing { font-weight: 600; }
+.sumber-balasan { font-size: 0.75rem; color: var(--teks-redup); }
+.baris-tanya { display: flex; gap: 8px; align-items: stretch; margin-top: 8px; }
+.input-pembimbing {
+  flex: 1; min-width: 0; min-height: var(--sentuh);
+  padding: 8px 10px; font: inherit;
+  color: var(--teks); background: var(--permukaan);
+  border: 1px solid var(--garis); border-radius: var(--radius-kecil); resize: vertical;
+}
+.riwayat-pembimbing li { margin-top: 6px; color: var(--teks-redup); }
+.lipatan-riwayat summary { min-height: var(--sentuh); display: flex; align-items: center; cursor: pointer; color: var(--teks-redup); }
 .pembahasan { background: var(--permukaan-2); border-radius: var(--radius-kecil); padding: 10px 12px; margin-top: 8px; }
 
 .kartu-skor { text-align: center; }
@@ -527,6 +581,13 @@ input:disabled, textarea:disabled { opacity: 0.7; }
 .tombol-skala.dipilih { background: var(--utama); color: var(--utama-teks); border-color: var(--utama); }
 .ujung-skala { display: flex; justify-content: space-between; gap: 8px; font-size: 0.75rem; color: var(--teks-redup); margin-top: 4px; }
 .keterangan-skala { font-weight: 600; margin-top: 6px; }
+.kelompok-strategi { border: 0; padding: 0; margin: 0 0 16px; }
+.kelompok-strategi legend { font-weight: 700; margin-bottom: 6px; }
+.pilihan-strategi {
+  display: flex; align-items: center; gap: 10px;
+  min-height: var(--sentuh); padding: 4px 0; cursor: pointer;
+}
+.pilihan-strategi input { width: 22px; height: 22px; flex: none; }
 .label-refleksi { display: block; font-weight: 600; margin-bottom: 12px; }
 .label-refleksi span { display: block; margin-bottom: 6px; }
 .input-refleksi {
@@ -552,7 +613,7 @@ input:disabled, textarea:disabled { opacity: 0.7; }
   /* Soal & visual berdampingan di layar lebar (tetap satu layar). */
   .kartu-soal:has(> .visual-soal) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; align-items: start; }
   .kartu-soal > .teks-soal, .kartu-soal > .area-masukan, .kartu-soal > .baris-cek,
-  .kartu-soal > .umpan-balik, .kartu-soal > .petunjuk, .kartu-soal > .pembahasan,
+  .kartu-soal > .umpan-balik, .kartu-soal > .pembimbing, .kartu-soal > .pembahasan,
   .kartu-soal > .tombol-teks { grid-column: 1; }
   .kartu-soal > .visual-soal { grid-column: 2; grid-row: 1 / span 6; }
   .navigasi-langkah { justify-content: center; }

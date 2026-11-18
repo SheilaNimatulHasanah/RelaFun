@@ -12,6 +12,17 @@ export default {
   ringkas: 'Menemukan rumus f(x) = ax + b dari dua nilai fungsi.',
   ikon: '🔍',
   refleksi: 'Langkah mana yang paling sulit saat mencari a dan b? Mengapa?',
+  rmt: {
+    tujuan: 'Menemukan rumus f(x) = ax + b dari dua nilai fungsi, lalu mengeceknya dengan substitusi balik.',
+    makna: 'Di kehidupan nyata, rumus jarang diberikan. Biasanya kita hanya punya data, lalu harus menemukan aturannya sendiri.',
+    sehariHari: { dari: 'Menebak tarif dari dua struk pembayaran yang berbeda.', ke: 'Dua persamaan → eliminasi → nilai a dan b.' },
+    alat: ['Dua persamaan', 'Eliminasi', 'Substitusi balik', 'Grafik dua titik'],
+    transendensi: {
+      aturan: 'Dua data cukup untuk menemukan fungsi linear: kurangkan kedua persamaan untuk mencari a, substitusi untuk mencari b, lalu selalu cek kembali.',
+      contoh: ['Menemukan tarif ojek dari dua perjalanan.', 'Menemukan biaya langganan dari dua tagihan.', 'Menemukan aturan sebuah pola bilangan.'],
+      pertanyaan: 'Kenapa kita perlu mengecek rumus yang ditemukan dengan substitusi balik?',
+    },
+  },
   langkah: [
     {
       jenis: 'materi', label: 'Pengantar', judul: 'Rumusnya belum diketahui',
@@ -74,7 +85,7 @@ export default {
       pengantar: 'Sekarang kotak kosongnya lebih banyak. Kamu pasti bisa!',
     },
     {
-      jenis: 'materi', label: 'Kebiasaan baik', judul: 'Cek dengan substitusi balik',
+      jenis: 'materi', label: 'Kebiasaan baik', siklus: 'Validasi', judul: 'Cek dengan substitusi balik',
       tampil(el) {
         el.append(h('section', { class: 'kartu' },
           h('p', {}, 'Setelah menemukan a dan b, masukkan kembali x dari soal ke rumusmu. Jika hasilnya sama dengan soal, rumusmu benar.'),

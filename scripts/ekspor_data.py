@@ -22,7 +22,7 @@ from dotenv import load_dotenv  # noqa: E402
 
 from backend.db import RepoSupabase  # noqa: E402
 
-TABEL = ["siswa", "progres_modul", "jawaban", "skala_beban"]
+TABEL = ["siswa", "progres_modul", "jawaban", "skala_beban", "bimbingan_ai"]
 
 
 def tulis_csv(path: Path, baris: list[dict]) -> None:
@@ -74,9 +74,17 @@ def main() -> None:
             latihan[j["modul"]]["benar"] += 1 if j.get("benar") else 0
             latihan[j["modul"]]["hint"].append(j.get("jumlah_hint") or 0)
 
+    bimbingan = defaultdict(lambda: {"input": 0, "elaborasi": 0, "output": 0, "gemini": 0})
+    for b in data["bimbingan_ai"]:
+        if b.get("fase") in ("input", "elaborasi", "output"):
+            bimbingan[b["modul"]][b["fase"]] += 1
+        if b.get("sumber") == "gemini":
+            bimbingan[b["modul"]]["gemini"] += 1
+
     ringkasan = []
     for modul in range(0, 7):
         l = latihan[modul]
+        bm = bimbingan[modul]
         ringkasan.append({
             "modul": modul,
             "jumlah_siswa_kuis": len(skor[modul]),
@@ -84,7 +92,11 @@ def main() -> None:
             "rata_skala_beban_1_9": rata(beban[modul]),
             "jawaban_latihan": l["total"],
             "persen_latihan_benar": f"{100 * l['benar'] / l['total']:.1f}" if l["total"] else "-",
-            "rata_petunjuk_dibuka": rata(l["hint"]),
+            "rata_bantuan_dibuka": rata(l["hint"]),
+            "bimbingan_fase_input": bm["input"],
+            "bimbingan_fase_elaborasi": bm["elaborasi"],
+            "bimbingan_fase_output": bm["output"],
+            "bimbingan_dari_gemini": bm["gemini"],
         })
     tulis_csv(folder / "ringkasan_per_modul.csv", ringkasan)
 

@@ -1,5 +1,9 @@
 // Mesin modul: menjalankan langkah-langkah satu modul, satu langkah = satu layar.
-// Alur: materi/latihan (dari definisi modul) → kuis (otomatis dari bank soal) → hasil kuis → refleksi.
+// Alur (kerangka Rigorous Mathematical Thinking):
+//   Tujuan & makna (MLE: intensionalitas + makna, jembatan konsep sehari-hari → ilmiah, alat berpikir)
+//   → materi/latihan (dari definisi modul; latihan dibimbing siklus Input → Elaborasi → Output)
+//   → kuis (otomatis dari bank soal) → hasil kuis
+//   → Hubungkan (MLE: transendensi) → refleksi metakognitif (skala beban + strategi + kalimat).
 // Tempo diatur siswa: tidak ada perpindahan otomatis (EL04).
 
 import { api, GalatApi } from '../api.js';
@@ -12,21 +16,36 @@ import { ambilSoal, soalModul } from '../soal.js';
 import { beriTahu, h, idAcak, kotakInfo } from '../ui.js';
 
 const LABEL_JENIS = {
+  tujuan: 'Tujuan',
   'kuis-soal': 'Kuis',
   'kuis-hasil': 'Kuis',
+  hubungkan: 'Hubungkan',
   refleksi: 'Refleksi',
   latihan: 'Latihan',
 };
 
+// Strategi metakognitif (nilai harus sama dengan STRATEGI_REFLEKSI di backend/routes.py).
+const STRATEGI = [
+  ['baca_ulang', '📖 Membaca ulang soal pelan-pelan'],
+  ['diagram', '🔗 Menggambar / melihat diagram panah'],
+  ['tabel', '📋 Membuat tabel'],
+  ['grafik', '📈 Melihat grafik'],
+  ['substitusi_balik', '✔️ Mengecek dengan substitusi balik'],
+  ['contoh', '🧩 Melihat contoh'],
+  ['tanya_pembimbing', '🧭 Bertanya ke Pembimbing Berpikir'],
+];
+
 export function jalankanModul(def, wadah, { keBeranda }) {
   const soalKuis = soalModul(def.nomor, 'kuis');
   const langkah = [
+    { jenis: 'tujuan', judul: 'Tujuan & makna' },
     ...def.langkah,
     ...soalKuis.map((s, i) => ({ jenis: 'kuis-soal', soal: s.id, judul: `Soal ${i + 1} dari ${soalKuis.length}` })),
     { jenis: 'kuis-hasil', judul: 'Kirim & lihat hasil' },
-    { jenis: 'refleksi', judul: 'Bagaimana rasanya?' },
+    { jenis: 'hubungkan', judul: 'Dipakai di mana lagi?' },
+    { jenis: 'refleksi', judul: 'Bagaimana caramu berpikir?' },
   ];
-  const iKuisPertama = def.langkah.length;
+  const iKuisPertama = langkah.findIndex((l) => l.jenis === 'kuis-soal' || l.jenis === 'kuis-hasil');
   const ctx = {
     jawabanLatihan: {},
     jawabanKuis: {},
@@ -62,7 +81,9 @@ export function jalankanModul(def, wadah, { keBeranda }) {
     }
     const label = l.label || LABEL_JENIS[l.jenis] || 'Materi';
     const judul = h('h2', { class: 'judul-langkah', tabindex: '-1' },
-      h('span', { class: `label-jenis jenis-${l.jenis}` }, label), ' ', l.judul || '');
+      h('span', { class: `label-jenis jenis-${l.jenis}` }, label),
+      l.siklus ? h('span', { class: 'label-siklus', title: 'Siklus penyelidikan RMT' }, l.siklus) : null,
+      ' ', l.judul || '');
     kepala.replaceChildren(h('p', { class: 'teks-langkah' }, `Modul ${def.nomor} · langkah ${indeks + 1} dari ${total}`), bar, judul);
     return judul;
   }
@@ -89,13 +110,44 @@ export function jalankanModul(def, wadah, { keBeranda }) {
     tombolLanjut.disabled = false;
     tombolLanjut.textContent = indeks === langkah.length - 1 ? 'Selesai ✓' : 'Lanjut ►';
 
-    if (l.jenis === 'materi') bersihkan = l.tampil(isi, ctx) || null;
+    if (l.jenis === 'tujuan') gambarTujuan();
+    else if (l.jenis === 'hubungkan') gambarHubungkan();
+    else if (l.jenis === 'materi') bersihkan = l.tampil(isi, ctx) || null;
     else if (l.jenis === 'latihan') gambarLatihan(l);
     else if (l.jenis === 'kuis-soal') gambarKuisSoal(l);
     else if (l.jenis === 'kuis-hasil') gambarKuisHasil();
     else if (l.jenis === 'refleksi') gambarRefleksi();
 
     judul.focus({ preventScroll: true });
+  }
+
+  // ---------------------------------------------------------- RMT: tujuan & makna (MLE)
+  function gambarTujuan() {
+    const rmt = def.rmt;
+    isi.append(h('section', { class: 'kartu kartu-tujuan' },
+      h('h3', {}, '🎯 Tujuan'),
+      h('p', {}, rmt.tujuan),
+      h('h3', {}, '💡 Kenapa ini penting?'),
+      h('p', {}, rmt.makna),
+      h('div', { class: 'jembatan-konsep' },
+        h('div', { class: 'sisi-jembatan' }, h('p', { class: 'label-kecil' }, 'Yang sudah kamu kenal'), h('p', {}, rmt.sehariHari.dari)),
+        h('span', { class: 'panah-jembatan', 'aria-hidden': 'true' }, '→'),
+        h('div', { class: 'sisi-jembatan' }, h('p', { class: 'label-kecil' }, 'Yang akan kamu pelajari'), h('p', {}, rmt.sehariHari.ke))),
+      h('h3', {}, '🧰 Alat berpikir yang dipakai'),
+      h('p', { class: 'baris-chip' }, ...rmt.alat.map((a) => h('span', { class: 'chip chip-alat' }, a)))),
+    kotakInfo('tips', '🧭 Saat latihan, kalau bingung pakai tombol “Butuh bantuan berpikir?”. ',
+      'Pilih di mana kamu bingung: ① memahami soal, ② merencanakan, atau ③ memeriksa jawaban.'));
+  }
+
+  // ---------------------------------------------------------- RMT: transendensi (MLE)
+  function gambarHubungkan() {
+    const t = def.rmt.transendensi;
+    isi.append(h('section', { class: 'kartu' },
+      h('h3', {}, '🔁 Aturan umumnya'),
+      h('p', { class: 'aturan-umum' }, t.aturan),
+      h('h3', {}, '🌏 Muncul juga di…'),
+      h('ul', { class: 'daftar-transendensi' }, ...t.contoh.map((c) => h('li', {}, c))),
+      kotakInfo('info', `🤔 ${t.pertanyaan}`, ' Pikirkan sebentar, lalu tulis jawabanmu di langkah berikutnya.')));
   }
 
   // ---------------------------------------------------------- latihan
@@ -224,6 +276,10 @@ export function jalankanModul(def, wadah, { keBeranda }) {
   // ---------------------------------------------------------- refleksi
   function gambarRefleksi() {
     const skala = buatSkalaBeban();
+    const kotakStrategi = STRATEGI.map(([nilai, label]) => {
+      const kotak = h('input', { type: 'checkbox', value: nilai });
+      return { kotak, el: h('label', { class: 'pilihan-strategi' }, kotak, h('span', {}, label)) };
+    });
     const teks = h('textarea', { class: 'input-refleksi', rows: 4, maxlength: 500, placeholder: 'Tulis dengan kata-katamu sendiri…' });
     const status = h('p', { class: 'pesan-status', 'aria-live': 'polite' });
     const tombol = h('button', {
@@ -233,10 +289,14 @@ export function jalankanModul(def, wadah, { keBeranda }) {
           status.textContent = 'Pilih dulu angka 1 sampai 9, ya.';
           return;
         }
-        antre('skala', { id_klien: idAcak(), modul: def.nomor, skor: skala.nilai(), penjelasan: teks.value.trim() || null });
+        const strategi = kotakStrategi.filter((s) => s.kotak.checked).map((s) => s.kotak.value);
+        antre('skala', {
+          id_klien: idAcak(), modul: def.nomor, skor: skala.nilai(), strategi, penjelasan: teks.value.trim() || null,
+        });
         ctx.refleksiTersimpan = true;
         tombol.disabled = true;
         teks.disabled = true;
+        kotakStrategi.forEach((s) => { s.kotak.disabled = true; });
         status.textContent = '✓ Terima kasih! Refleksimu tersimpan.';
       },
     }, 'Simpan refleksi');
@@ -247,6 +307,9 @@ export function jalankanModul(def, wadah, { keBeranda }) {
     }
     isi.append(h('section', { class: 'kartu' },
       skala.el,
+      h('fieldset', { class: 'kelompok-strategi' },
+        h('legend', {}, 'Cara apa saja yang kamu pakai saat berpikir di modul ini? (boleh lebih dari satu)'),
+        ...kotakStrategi.map((s) => s.el)),
       h('label', { class: 'label-refleksi' }, h('span', {}, def.refleksi), teks),
       tombol,
       status));

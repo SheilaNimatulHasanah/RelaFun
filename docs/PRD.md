@@ -56,7 +56,7 @@ Wawancara siswa S01 (lihat `ANALISIS.md`) menunjukkan bahwa siswa mudah memahami
 | U1 | Masuk dengan nama panggilan | `POST /api/masuk` (Flask) memvalidasi nama, membuat data siswa, dan memberi sesi cookie; **tanpa kode kelas** sehingga siapa pun bisa langsung belajar | Wajib |
 | U2 | Beranda & daftar modul | Menampilkan modul, status (belum/sedang/selesai), lanjutkan dari langkah terakhir | Wajib |
 | U3 | Mini-review prasyarat | Operasi bilangan bulat (tanda negatif), substitusi, eliminasi sederhana; bisa dilewati jika lulus tes singkat | Wajib |
-| U4 | Petunjuk bertingkat | Hint 1 (arah), Hint 2 (langkah), Hint 3 (contoh serupa); jumlah hint dicatat | Wajib |
+| U4 | Petunjuk bertingkat | Hint 1 (arah), Hint 2 (langkah), Hint 3 (contoh serupa); kini disajikan lewat Pembimbing Berpikir (U14) dan menjadi cadangan saat AI tidak tersedia; jumlah bantuan dicatat | Wajib |
 | U5 | Umpan balik penjelas | Jika salah: tunjukkan bagian yang keliru + alasannya | Wajib |
 | U6 | Skala beban kognitif | Setelah tiap modul: "Seberapa besar usaha pikiranmu?" (1–9) | Wajib |
 | U7 | Penyimpanan progres & jawaban | Lewat API Flask ke Supabase; antrean lokal saat offline, sinkron ulang otomatis | Wajib |
@@ -65,11 +65,14 @@ Wawancara siswa S01 (lihat `ANALISIS.md`) menunjukkan bahwa siswa mudah memahami
 | U10 | **Pasang aplikasi (PWA)** | Tombol "📲 Pasang Aplikasi" di Android/desktop, panduan "Tambahkan ke Layar Utama" di iPhone; ikon di layar utama, tampil layar penuh, tanpa Play Store/App Store | **Wajib** |
 | U11 | Mode offline | Service worker menyimpan tampilan & bank soal; latihan tetap bisa dikerjakan tanpa internet | Wajib |
 | U12 | Penilaian kuis di server | Skor kuis dihitung Python (`penilaian.py`) agar data penelitian terpercaya | Wajib |
-| U13 | Ekspor data penelitian | Skrip Python `scripts/ekspor_data.py` → CSV + ringkasan per modul | Wajib |
+| U13 | Ekspor data penelitian | Skrip Python `scripts/ekspor_data.py` → CSV + ringkasan per modul (termasuk jumlah bimbingan per fase RMT) | Wajib |
+| U14 | **Pembimbing Berpikir (AI Gemini)** | Di setiap latihan (bukan kuis): siswa memilih di mana ia bingung — ① memahami soal (Input), ② merencanakan (Elaborasi), ③ memeriksa jawaban (Output/Validasi) — atau menulis pertanyaan. AI membalas satu langkah kecil + satu pertanyaan pengarah, sesuai tingkat kesulitan, **tanpa memberi jawaban akhir**. Mengelola beban intrinsik (satu langkah), ekstrinsik (balasan singkat, panel tertutup sampai diminta), dan germane (mengajak menjelaskan/menghubungkan). Offline/AI mati → petunjuk tersimpan. | Wajib |
+| U15 | **Kerangka Rigorous Mathematical Thinking (RMT)** | Setiap modul: langkah *Tujuan & makna* (MLE: intensionalitas, makna, jembatan konsep sehari-hari → konsep ilmiah, alat berpikir), label siklus Representasi/Manipulasi/Validasi, langkah *Hubungkan* (transendensi), dan refleksi metakognitif (skala beban + strategi yang dipakai + kalimat refleksi) | Wajib |
 
 ### 6.2 Modul Pembelajaran (urutan sederhana → kompleks, sesuai DS02)
 
-Setiap modul mengikuti alur: **Pengantar → Eksplorasi → Contoh → Latihan → Kuis singkat → Refleksi**.
+Setiap modul mengikuti alur RMT: **Tujuan & makna → Pengantar → Eksplorasi → Contoh → Latihan (dibimbing Pembimbing Berpikir) → Kuis singkat → Hubungkan (transendensi) → Refleksi metakognitif**.
+Dasar teori: *Rigorous Mathematical Thinking* (Kinard & Kozulin) — integrasi alat psikologis (Vygotsky) dan Pengalaman Belajar Termediasi/MLE (Feuerstein); rincian pemetaan di `DESAIN.md` §11.
 
 **Modul 1 — Mengenal Relasi**
 - Konteks sehari-hari: nama teman → makanan favorit (K01).
@@ -117,7 +120,7 @@ Setiap modul mengikuti alur: **Pengantar → Eksplorasi → Contoh → Latihan �
 
 | Aspek | Kebutuhan |
 |---|---|
-| Teknologi | Backend **Python 3.11+ / Flask**; frontend **HTML, CSS, JavaScript** murni (tanpa build); database Supabase (Postgres) |
+| Teknologi | Backend **Python 3.11+ / Flask**; frontend **HTML, CSS, JavaScript** murni (tanpa build); database Supabase (Postgres); AI **Google Gemini API** (dipanggil hanya dari server, kunci di environment variable) |
 | Pemasangan | PWA: manifest + service worker, situs HTTPS; dapat dipasang dari Chrome Android, Edge/Chrome desktop, Safari iPhone |
 | Perangkat | Chrome Android ≥ 2 versi terakhir, Safari iOS 16.4+, Chrome/Edge/Firefox desktop; lebar layar mulai 360px |
 | Performa | Ringan; total aset awal < 500 KB; setelah dipasang, aplikasi terbuka dari cache |
@@ -136,6 +139,10 @@ Setiap modul mengikuti alur: **Pengantar → Eksplorasi → Contoh → Latihan �
 | Proyek Supabase gratis dijeda setelah ±1 minggu tidak aktif | Masuk & simpan data gagal | Buka dashboard Supabase dan *Restore* sebelum uji coba kelas; data tetap aman |
 | iPhone tidak menampilkan tombol pasang otomatis | Siswa iPhone tidak tahu cara memasang | Kartu panduan "Bagikan → Tambahkan ke Layar Utama" + halaman `#/pasang` |
 | Batas paket gratis Supabase/Vercel | Layanan terhenti | Uji kapasitas sebelum uji coba kelas; data penelitian rutin diekspor ke CSV |
+| **Syarat layanan Gemini API melarang aplikasi yang ditujukan/kemungkinan diakses orang < 18 tahun** (aistudio.google.com/docs/terms); RelaFun dipakai siswa SMP. Keputusan pengembang: tetap memakai Gemini | Kunci API bisa diblokir Google; masalah etika penelitian dengan subjek anak | Konsultasikan dengan dosen/komite etik; minta izin sekolah & orang tua; `AI_AKTIF=0` mematikan AI seketika dan aplikasi tetap berjalan dengan petunjuk tersimpan |
+| Paket gratis Gemini: isi percakapan dipakai Google untuk pengembangan produk dan bisa dibaca peninjau manusia | Privasi siswa | Nama siswa tidak pernah dikirim; siswa diingatkan di halaman masuk agar tidak menulis data pribadi; pertimbangkan paket berbayar (data tidak dipakai melatih) |
+| AI keliru atau membocorkan jawaban akhir | Miskonsepsi / latihan tidak bermakna | Instruksi sistem ketat; pengaman `jawaban_bocor` di server mengganti balasan yang memuat kunci; label "AI bisa keliru"; AI tidak tersedia di kuis; log `bimbingan_ai` untuk ditinjau |
+| Kuota/latensi Gemini | Bimbingan lambat atau gagal | Batas 12 permintaan/menit per siswa; batas waktu 15 dtk lalu otomatis memakai petunjuk tersimpan |
 | Tanpa kode kelas, siapa pun yang punya tautan bisa masuk | Data penelitian tercampur pengguna non-sampel | Catat waktu uji coba & daftar nama peserta; saring data berdasarkan `dibuat_pada` dan nama saat ekspor; pembatas percobaan masuk per IP tetap aktif |
 | Data dari satu informan | Kebutuhan kurang lengkap | Validasi ahli dan uji coba perorangan sebelum uji kelompok |
 | Drag-and-drop sulit di layar kecil | Frustrasi | Alternatif ketuk-ketuk (ketuk anggota A lalu ketuk anggota B) |

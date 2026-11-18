@@ -8,6 +8,7 @@ Format respons:
 from __future__ import annotations
 
 import json
+import logging
 import threading
 import time
 from collections import defaultdict, deque
@@ -16,7 +17,18 @@ from typing import Any, Callable
 
 from flask import Blueprint, current_app, jsonify, request, session
 
+from .gemini import GalatAI
+from .pembimbing import (
+    TAHAP,
+    instruksi_sistem,
+    jawaban_bocor,
+    petunjuk_cadangan,
+    rapikan_balasan,
+    susun_permintaan,
+)
 from .penilaian import hitung_skor_kuis, nilai_soal
+
+log = logging.getLogger(__name__)
 
 api = Blueprint("api", __name__, url_prefix="/api")
 
@@ -24,6 +36,11 @@ MODUL_MIN, MODUL_MAX = 0, 6
 MAKS_JAWABAN_PER_KIRIM = 100
 MAKS_UKURAN_JAWABAN = 2000  # karakter JSON per satu jawaban
 MAKS_PANJANG_ID = 80
+MAKS_PESAN_SISWA = 300
+MAKS_RIWAYAT = 6
+MAKS_TEKS_RIWAYAT = 400
+# Strategi metakognitif yang bisa dipilih siswa saat refleksi (RMT: refleksi & self-regulation).
+STRATEGI_REFLEKSI = {"baca_ulang", "diagram", "tabel", "grafik", "substitusi_balik", "tanya_pembimbing", "contoh"}
 
 
 # ---------------------------------------------------------------- bantuan
@@ -96,13 +113,18 @@ class PembatasMasuk:
 
 
 pembatas_masuk = PembatasMasuk()
+pembatas_bimbingan = PembatasMasuk()  # kuncinya siswa_id, bukan IP
 
 
 # ---------------------------------------------------------------- rute
 
 @api.get("/kesehatan")
 def kesehatan():
-    return sukses({"status": "hidup", "mode_demo": current_app.config.get("MODE_DEMO", False)})
+    return sukses({
+        "status": "hidup",
+        "mode_demo": current_app.config.get("MODE_DEMO", False),
+        "ai_aktif": current_app.extensions.get("klien_ai") is not None,
+    })
 
 
 @api.post("/masuk")
@@ -190,7 +212,7 @@ def _rapikan_jawaban(item: Any, siswa_id: str) -> dict | None:
         "jawaban": jawaban,
         "benar": nilai_soal(soal, jawaban),
         "percobaan_ke": bilangan_bulat(item.get("percobaan_ke"), 1, 1000) or 1,
-        "jumlah_hint": bilangan_bulat(item.get("jumlah_hint"), 0, 3) or 0,
+        "jumlah_hint": bilangan_bulat(item.get("jumlah_hint"), 0, 20) or 0,
         "durasi_detik": bilangan_bulat(item.get("durasi_detik"), 0, 86400),
     }
 
@@ -272,11 +294,99 @@ def simpan_skala_beban(siswa_id: str):
         if not isinstance(penjelasan, str):
             return gagal("Penjelasan harus berupa teks.")
         penjelasan = penjelasan.strip()[:500] or None
+    strategi = data.get("strategi") or []
+    if not isinstance(strategi, list):
+        return gagal("Strategi harus berupa daftar.")
+    strategi = sorted({s for s in strategi if s in STRATEGI_REFLEKSI})
 
-    repo().simpan_skala(
-        {"id_klien": id_klien, "siswa_id": siswa_id, "modul": modul, "skor": skor, "penjelasan": penjelasan}
-    )
+    repo().simpan_skala({
+        "id_klien": id_klien, "siswa_id": siswa_id, "modul": modul, "skor": skor,
+        "penjelasan": penjelasan, "strategi": strategi,
+    })
     return sukses()
+
+
+def _rapikan_riwayat(riwayat: Any) -> list[dict] | None:
+    if riwayat is None:
+        return []
+    if not isinstance(riwayat, list):
+        return None
+    hasil = []
+    for item in riwayat[-MAKS_RIWAYAT:]:
+        if not isinstance(item, dict) or item.get("peran") not in ("siswa", "pembimbing"):
+            return None
+        teks = item.get("teks")
+        if not isinstance(teks, str):
+            return None
+        hasil.append({"peran": item["peran"], "teks": " ".join(teks.split())[:MAKS_TEKS_RIWAYAT]})
+    return hasil
+
+
+@api.post("/bimbingan")
+@perlu_masuk
+def bimbingan(siswa_id: str):
+    """Pembimbing Berpikir: bimbingan bertahap (RMT) untuk soal LATIHAN. Tidak pernah memberi jawaban akhir."""
+    data = ambil_json()
+    if not isinstance(data, dict):
+        return gagal("Data tidak valid.")
+    id_klien = teks_id(data.get("id_klien"))
+    soal = bank_soal().get(data.get("soal_id"))
+    tahap = data.get("tahap")
+    if id_klien is None or soal is None or tahap not in TAHAP:
+        return gagal("Data bimbingan tidak valid.")
+    if soal.get("jenis") != "latihan":
+        return gagal("Pembimbing hanya tersedia untuk latihan, tidak untuk kuis.", 403)
+
+    pesan = data.get("pesan") or None
+    if pesan is not None:
+        if not isinstance(pesan, str) or len(pesan) > MAKS_PESAN_SISWA:
+            return gagal(f"Pesan maksimal {MAKS_PESAN_SISWA} huruf.")
+        pesan = " ".join(pesan.split()) or None
+    riwayat = _rapikan_riwayat(data.get("riwayat"))
+    if riwayat is None:
+        return gagal("Riwayat tidak valid.")
+    jawaban = data.get("jawaban")
+    if len(json.dumps(jawaban, ensure_ascii=False)) > MAKS_UKURAN_JAWABAN:
+        return gagal("Jawaban terlalu panjang.")
+    bantuan_ke = bilangan_bulat(data.get("bantuan_ke"), 1, 50) or 1
+
+    if not pembatas_bimbingan.boleh(siswa_id, current_app.config["BATAS_BIMBINGAN_PER_MENIT"]):
+        return gagal("Kamu sudah banyak bertanya dalam satu menit. Coba pikirkan dulu, lalu tanya lagi sebentar lagi.", 429)
+
+    benar = nilai_soal(soal, jawaban) if jawaban is not None else None
+    balasan, sumber = None, "cadangan"
+    klien_ai = current_app.extensions.get("klien_ai")
+    if klien_ai is not None:
+        try:
+            teks = klien_ai.buat_balasan(
+                instruksi_sistem(),
+                susun_permintaan(soal, tahap, jawaban, benar, pesan, riwayat, bantuan_ke),
+            )
+            balasan = rapikan_balasan(teks, tahap)
+            if balasan and not benar and jawaban_bocor(f"{balasan['pesan']} {balasan['pertanyaan']}", soal):
+                log.warning("Balasan AI untuk %s memuat jawaban akhir; diganti petunjuk cadangan.", soal["id"])
+                balasan = None
+            if balasan:
+                sumber = "gemini"
+        except GalatAI:
+            balasan = None
+    if balasan is None:
+        balasan = petunjuk_cadangan(soal, tahap, bantuan_ke)
+
+    repo().simpan_bimbingan({
+        "id_klien": id_klien,
+        "siswa_id": siswa_id,
+        "modul": soal["modul"],
+        "soal_id": soal["id"],
+        "tahap": tahap,
+        "bantuan_ke": bantuan_ke,
+        "jawaban_benar": benar,
+        "pesan_siswa": pesan,
+        "balasan": f"{balasan['pesan']} {balasan['pertanyaan']}".strip(),
+        "fase": balasan["fase"],
+        "sumber": sumber,
+    })
+    return sukses({**balasan, "sumber": sumber})
 
 
 @api.errorhandler(413)

@@ -32,6 +32,7 @@ def buat_config() -> dict:
         )
 
     cookie_aman = os.getenv("COOKIE_SECURE", "1" if di_vercel() else "0") == "1"
+    kunci_gemini = os.getenv("GEMINI_API_KEY", "").strip()
 
     return {
         "DI_VERCEL": di_vercel(),
@@ -50,4 +51,10 @@ def buat_config() -> dict:
         "MAX_CONTENT_LENGTH": 256 * 1024,
         # Batas percobaan masuk per IP per menit.
         "BATAS_MASUK_PER_MENIT": 10,
+        # Pembimbing Berpikir (AI Gemini). Kunci HANYA di server (.env / Vercel), tidak pernah di frontend.
+        "GEMINI_API_KEY": kunci_gemini,
+        "GEMINI_MODEL": os.getenv("GEMINI_MODEL", "").strip() or "gemini-3.8-flash",
+        # AI_AKTIF=0 mematikan AI dengan cepat; pembimbing tetap jalan memakai petunjuk cadangan.
+        "AI_AKTIF": bool(kunci_gemini) and os.getenv("AI_AKTIF", "1").strip() != "0",
+        "BATAS_BIMBINGAN_PER_MENIT": 12,
     }

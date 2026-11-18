@@ -16,6 +16,7 @@ from flask import Flask, jsonify, request, send_from_directory
 
 from .config import buat_config
 from .db import RepoMemori, buat_repo
+from .gemini import KlienGemini
 from .routes import api
 
 AKAR = Path(__file__).resolve().parent.parent
@@ -37,7 +38,7 @@ def muat_bank_soal(path: Path) -> dict[str, dict]:
     return bank
 
 
-def create_app(pengaturan: dict | None = None, repo: Any = None) -> Flask:
+def create_app(pengaturan: dict | None = None, repo: Any = None, klien_ai: Any = None) -> Flask:
     load_dotenv(AKAR / ".env")
     logging.basicConfig(level=logging.INFO)
 
@@ -61,6 +62,13 @@ def create_app(pengaturan: dict | None = None, repo: Any = None) -> Flask:
     app.config["MODE_DEMO"] = isinstance(repo, RepoMemori)
     if app.config["MODE_DEMO"] and not app.config.get("TESTING"):
         log.warning("MODE DEMO: Supabase belum diatur. Data hanya di memori dan hilang saat server dimatikan.")
+
+    # Pembimbing Berpikir (Gemini). Tanpa kunci / AI_AKTIF=0 → petunjuk cadangan tanpa AI.
+    if klien_ai is None and app.config["AI_AKTIF"]:
+        klien_ai = KlienGemini(app.config["GEMINI_API_KEY"], app.config["GEMINI_MODEL"])
+    app.extensions["klien_ai"] = klien_ai
+    if klien_ai is None and not app.config.get("TESTING"):
+        log.info("Pembimbing AI tidak aktif (GEMINI_API_KEY kosong atau AI_AKTIF=0); memakai petunjuk cadangan.")
 
     app.register_blueprint(api)
 

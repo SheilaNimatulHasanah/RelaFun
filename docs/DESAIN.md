@@ -23,6 +23,8 @@ Dokumen ini menerjemahkan `ANALISIS.md` dan `PRD.md` menjadi rancangan arsitektu
 │  ├─ menyajikan file frontend/ di "/"    │
 │  ├─ routes.py     → API /api/...        │
 │  ├─ penilaian.py  → skor kuis           │
+│  ├─ pembimbing.py → bimbingan RMT       │──► Google Gemini API
+│  ├─ gemini.py     → klien Gemini (REST) │    (GEMINI_API_KEY di server)
 │  └─ db.py         → supabase-py         │
 └───────────────┬─────────────────────────┘
                 │ service_role key (.env server)
@@ -38,6 +40,7 @@ Pembagian tugas bahasa:
 | Tampilan, interaksi, animasi langkah, umpan balik latihan | JavaScript | Harus instan dan tetap jalan offline |
 | PWA (manifest, service worker, tombol pasang) | JavaScript + JSON | Standar web untuk aplikasi yang bisa dipasang |
 | API, sesi siswa, validasi, penilaian kuis | Python (Flask) | Kunci database aman di server; skor kuis tidak bisa dimanipulasi dari HP |
+| Pembimbing Berpikir (AI) | Python (`pembimbing.py`, `gemini.py`) + JS (`pembimbingAI.js`) | Kunci Gemini hanya di server; pengaman "jangan beri jawaban" dijalankan di server |
 | Ekspor & ringkasan data penelitian | Python (`scripts/`) | Mudah mengolah data untuk tahap Evaluation |
 
 ## 2. Peta Navigasi
@@ -58,8 +61,10 @@ Pembagian tugas bahasa:
 Alur di dalam setiap modul (satu langkah = satu layar):
 
 ```
-Pengantar → Eksplorasi → Contoh → Latihan (3–5 soal) → Kuis singkat → Refleksi (skala 1–9 + "jelaskan dengan kata-katamu")
+Tujuan & makna → Pengantar → Eksplorasi → Contoh → Latihan (3–5 soal, dibimbing Pembimbing Berpikir)
+  → Kuis singkat (tanpa AI) → Hubungkan (transendensi) → Refleksi (skala 1–9 + strategi + "jelaskan dengan kata-katamu")
 ```
+Langkah *Tujuan & makna* dan *Hubungkan* dibuat otomatis oleh `engine.js` dari isian `rmt` di tiap file modul (lihat §11).
 
 Modul dibuka berurutan (modul berikutnya terbuka setelah kuis modul sebelumnya dikerjakan), tetapi modul yang sudah dibuka bisa diulang kapan saja.
 
@@ -193,9 +198,27 @@ Setiap panah juga diberi nomor/label kecil agar warna bukan satu-satunya penanda
 - Mode `contoh` (semua terisi), `setengah` (sebagian kotak kosong), `mandiri` (semua diisi siswa) — mendukung *fading*.
 - Bagian yang sedang dibahas disorot; langkah sebelumnya tetap terlihat (redup).
 
-### 5.5 `HintBox`
-- Tiga tingkat: (1) pertanyaan pengarah, (2) langkah berikutnya, (3) contoh serupa dengan angka berbeda.
-- Mencatat jumlah petunjuk yang dibuka.
+### 5.5 `PembimbingAI` (`pembimbingAI.js`, menggantikan `HintBox`)
+- Hanya di latihan. Tertutup sampai siswa menekan "🧭 Butuh bantuan berpikir?"; setelah jawaban salah panel dibuka (tanpa memanggil AI).
+- Tiga tombol fase RMT: ① Memahami soal (Input) · ② Merencanakan langkah (Elaborasi) · ③ Memeriksa jawaban (Output/Validasi), plus kolom pertanyaan bebas (maks. 300 huruf).
+- Hanya balasan terbaru yang tampil (label fase, satu langkah, satu pertanyaan 🤔, keterangan sumber); balasan lama dilipat di "Bimbingan sebelumnya".
+- Tingkat bantuan naik setiap kali diminta (`bantuan_ke`): pertanyaan pengarah → langkah → contoh serupa.
+- Offline / AI mati → petunjuk tersimpan (`soal.hint`) dengan pertanyaan mediasi yang sama. Jumlah bantuan dicatat sebagai `jumlah_hint`.
+
+```
+┌──────────────────────────────┐
+│ 🧭 Tutup pembimbing           │
+│ Di bagian mana kamu bingung?  │
+│ [① Memahami soal           ]  │
+│ [② Merencanakan langkah    ]▌ │
+│ [③ Memeriksa jawaban       ]  │
+│ ┃ FASE ELABORASI              │
+│ ┃ Kerjakan perkalian dulu.    │
+│ ┃ 🤔 Berapa hasil 2 · (−3)?   │
+│ ┃ Dibantu AI. AI bisa keliru. │
+│ [tulis pertanyaanmu…] [Tanya] │
+└──────────────────────────────┘
+```
 
 ### 5.6 `FeedbackBanner`
 - Benar: konfirmasi singkat + satu kalimat alasan.
@@ -353,6 +376,22 @@ skala_beban
   modul         smallint
   skor          smallint check (skor between 1 and 9)
   penjelasan    text                   -- self-explanation (opsional, maks. 500 karakter)
+  strategi      jsonb default '[]'     -- strategi metakognitif: baca_ulang, diagram, tabel, grafik,
+                                       --   substitusi_balik, contoh, tanya_pembimbing
+  dibuat_pada   timestamptz default now()
+
+bimbingan_ai                           -- log Pembimbing Berpikir (untuk analisis proses belajar)
+  id            bigint generated always as identity PRIMARY KEY
+  id_klien      text unique
+  siswa_id      uuid references siswa(id) on delete cascade
+  modul, soal_id
+  tahap         text   -- pahami | rencana | periksa (pilihan siswa)
+  bantuan_ke    smallint
+  jawaban_benar boolean              -- dinilai ulang server saat bimbingan diminta
+  pesan_siswa   text   (maks. 300)
+  balasan       text
+  fase          text   -- input | elaborasi | output (diagnosis pembimbing)
+  sumber        text   -- gemini | cadangan
   dibuat_pada   timestamptz default now()
 ```
 
@@ -390,7 +429,8 @@ Semua respons JSON: sukses `{"ok": true, "data": ...}`, gagal `{"ok": false, "pe
 | PUT | `/api/progres/<modul>` | `{langkah_terakhir, selesai}` | progres | ya |
 | POST | `/api/jawaban` | satu objek atau daftar jawaban (dengan `id_klien`) | jumlah tersimpan | ya |
 | POST | `/api/kuis/<modul>` | `{jawaban: [{soal_id, jawaban}], ...}` | skor + rincian benar/salah | ya |
-| POST | `/api/skala-beban` | `{modul, skor, penjelasan}` | — | ya |
+| POST | `/api/skala-beban` | `{modul, skor, strategi[], penjelasan}` | — | ya |
+| POST | `/api/bimbingan` | `{id_klien, soal_id, tahap, jawaban, pesan?, riwayat[≤6], bantuan_ke}` | `{fase, jenis, pesan, pertanyaan, sumber}` | ya |
 | GET | `/data/soal.json` | — | bank soal | tidak |
 
 Validasi & perlindungan:
@@ -398,3 +438,28 @@ Validasi & perlindungan:
 - Batas percobaan sederhana di `/api/masuk` (mis. 10 kali/menit per IP).
 - `/api/kesehatan` dipanggil saat aplikasi dibuka untuk "menghangatkan" fungsi Vercel lebih awal (mengurangi jeda *cold start*).
 - Batas percobaan masuk disimpan di memori per instance fungsi Vercel, jadi hanya perlindungan ringan.
+- `/api/bimbingan`: hanya soal `latihan` (kuis → 403), `tahap` ∈ {pahami, rencana, periksa}, riwayat hanya berperan `siswa`/`pembimbing`, maks. 12 permintaan/menit per siswa. Selalu menjawab (Gemini galat/lambat → `sumber: "cadangan"`).
+
+## 11. Kerangka Rigorous Mathematical Thinking (RMT) & Pembimbing Berpikir
+
+Sumber: Kinard & Kozulin, *Rigorous Mathematical Thinking: Conceptual Formation in the Mathematics Classroom* (ringkasan dari dosen).
+
+### 11.1 Pemetaan RMT → fitur aplikasi
+
+| Konsep RMT | Wujud di RelaFun |
+|---|---|
+| MLE — **intensionalitas** & **makna** | Langkah *Tujuan & makna* di awal setiap modul (`rmt.tujuan`, `rmt.makna`) |
+| Dialog konsep sehari-hari ↔ konsep ilmiah (ZPD) | Kartu jembatan "Yang sudah kamu kenal → Yang akan kamu pelajari" (`rmt.sehariHari`) |
+| Alat psikologis matematika (tanda/simbol, organizer grafis, rumus, bahasa) | Daftar "Alat berpikir yang dipakai" (`rmt.alat`); komponen diagram panah, tabel, bidang koordinat, mesin fungsi |
+| Fungsi kognitif **Input → Elaborasi → Output** | Tiga tombol fase di Pembimbing Berpikir; diagnosis `fase` pada setiap balasan AI |
+| Siklus penyelidikan **Representasi → Manipulasi → Validasi** | Label `siklus` pada langkah kunci (mis. Modul 3 empat representasi, Modul 4 geser x, Modul 5 substitusi balik) |
+| MLE — **transendensi** | Langkah *Hubungkan*: aturan umum + konteks lain + pertanyaan (`rmt.transendensi`) |
+| Learning Activity: analisis tugas → perencanaan → **refleksi** | Fase ① ② ③ pembimbing + refleksi metakognitif (strategi yang dipakai) |
+| Asesmen dinamis (*cake*: petunjuk bertahap saat mengerjakan) | `bantuan_ke` naik bertahap; log `bimbingan_ai` mencatat seberapa banyak mediasi yang dibutuhkan |
+| Menghindari coba-coba (*trial-and-error*) | Fase Output: ajakan memeriksa ulang/substitusi balik, bukan langsung menebak |
+
+### 11.2 Desain prompt Gemini (`backend/pembimbing.py`)
+- **Instruksi sistem**: peran "Pembimbing Berpikir" (mediator MLE); larangan mutlak memberi jawaban akhir; satu langkah + satu pertanyaan per balasan; aturan beban intrinsik/ekstrinsik/germane; diagnosis fase Input/Elaborasi/Output; negatif dalam kurung; arah "dari A ke B"; teks siswa diperlakukan sebagai data (anti *prompt injection*); balasan JSON `{fase, jenis, pesan, pertanyaan}`.
+- **Isi permintaan**: teks & data soal, kunci + pembahasan + petunjuk guru (ditandai "jangan dibocorkan"), tahap pilihan siswa, jawaban saat ini + status benar/salah (dinilai server), `bantuan_ke`, riwayat ≤ 6 pesan. **Nama siswa tidak dikirim.**
+- **Pengaman**: `rapikan_balasan` (validasi & potong), `jawaban_bocor` (balasan yang memuat kunci akhir diganti petunjuk tersimpan), filter keamanan Gemini `BLOCK_LOW_AND_ABOVE`, batas waktu 15 dtk, `AI_AKTIF=0` sebagai saklar mati.
+- **Model**: `GEMINI_MODEL` (bawaan `gemini-3.8-flash`, model Flash stabil saat dokumen ini ditulis), `thinkingLevel: LOW` agar cepat.

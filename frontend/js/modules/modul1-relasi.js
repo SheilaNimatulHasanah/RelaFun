@@ -12,6 +12,17 @@ export default {
   ringkas: 'Memasangkan anggota dua himpunan dengan diagram panah.',
   ikon: '🔗',
   refleksi: 'Bagaimana caramu menentukan arah panah dari sebuah kalimat relasi?',
+  rmt: {
+    tujuan: 'Memasangkan anggota dua himpunan sesuai aturan, lalu menggambarnya sebagai diagram panah dari A ke B.',
+    makna: 'Relasi adalah cara matematika mencatat hubungan. Dari relasi nanti lahir konsep fungsi.',
+    sehariHari: { dari: '“Ani suka bakso”, “Budi suka mi ayam”: hubungan teman dengan makanan favoritnya.', ke: 'Relasi dari himpunan A ke himpunan B, digambar dengan diagram panah.' },
+    alat: ['Diagram panah', 'Himpunan', 'Kalimat relasi “dari A ke B”'],
+    transendensi: {
+      aturan: 'Setiap relasi punya arah: panah selalu berangkat dari anggota A menuju anggota B, sesuai kalimat relasinya.',
+      contoh: ['Siswa → ekstrakurikuler yang diikuti.', 'Negara → ibu kotanya.', 'Bilangan → kelipatannya.'],
+      pertanyaan: 'Buat satu kalimat relasi dari kehidupanmu. Mana himpunan A dan mana himpunan B?',
+    },
+  },
   langkah: [
     {
       jenis: 'materi', label: 'Pengantar', judul: 'Apa itu relasi?',

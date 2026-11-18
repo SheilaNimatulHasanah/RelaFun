@@ -34,9 +34,20 @@ export default {
   ringkas: 'Satu fungsi dalam empat bentuk: panah, pasangan, tabel, grafik.',
   ikon: '🧩',
   refleksi: 'Apa beda kodomain dan range? Jelaskan dengan contohmu sendiri.',
+  rmt: {
+    tujuan: 'Mengenal domain, kodomain, dan range, lalu melihat satu fungsi dalam empat bentuk: diagram panah, pasangan berurutan, tabel, dan grafik.',
+    makna: 'Setiap bentuk punya kelebihan. Kalau bisa berpindah antarbentuk, kamu bisa memilih alat yang paling mudah untuk soal yang dihadapi.',
+    sehariHari: { dari: 'Jadwal pelajaran bisa ditulis sebagai daftar, tabel, atau gambar.', ke: 'Satu fungsi bisa ditulis sebagai diagram, pasangan berurutan, tabel, atau grafik.' },
+    alat: ['Diagram panah', 'Pasangan berurutan', 'Tabel', 'Bidang koordinat'],
+    transendensi: {
+      aturan: 'Isinya sama, bentuknya berbeda. Domain = semua input; range = output yang benar-benar terkena panah.',
+      contoh: ['Tabel harga pulsa dan grafiknya.', 'Grafik tinggi badan menurut umur.', 'Tabel jarak dan waktu perjalanan.'],
+      pertanyaan: 'Kapan kamu lebih memilih tabel, dan kapan lebih memilih grafik?',
+    },
+  },
   langkah: [
     {
-      jenis: 'materi', label: 'Eksplorasi', judul: 'Satu fungsi, empat bentuk',
+      jenis: 'materi', label: 'Eksplorasi', siklus: 'Representasi', judul: 'Satu fungsi, empat bentuk',
       tampil(el) {
         const diagram = buatDiagramPanah({ A, B, pasangan: PASANGAN });
         el.append(h('section', { class: 'kartu' },

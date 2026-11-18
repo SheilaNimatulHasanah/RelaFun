@@ -43,11 +43,30 @@ create table if not exists public.skala_beban (
   modul        smallint not null check (modul between 0 and 6),
   skor         smallint not null check (skor between 1 and 9),
   penjelasan   text check (char_length(penjelasan) <= 500),
+  strategi     jsonb not null default '[]'::jsonb,   -- strategi metakognitif pilihan siswa (RMT)
   dibuat_pada  timestamptz not null default now()
+);
+
+-- Log Pembimbing Berpikir (AI Gemini / petunjuk cadangan) untuk analisis proses belajar.
+create table if not exists public.bimbingan_ai (
+  id             bigint generated always as identity primary key,
+  id_klien       text unique,
+  siswa_id       uuid not null references public.siswa(id) on delete cascade,
+  modul          smallint not null check (modul between 0 and 6),
+  soal_id        text not null,
+  tahap          text not null check (tahap in ('pahami', 'rencana', 'periksa')),
+  bantuan_ke     smallint,
+  jawaban_benar  boolean,
+  pesan_siswa    text check (char_length(pesan_siswa) <= 300),
+  balasan        text,
+  fase           text check (fase in ('input', 'elaborasi', 'output')),
+  sumber         text not null check (sumber in ('gemini', 'cadangan')),
+  dibuat_pada    timestamptz not null default now()
 );
 
 create index if not exists idx_jawaban_siswa on public.jawaban(siswa_id, modul);
 create index if not exists idx_skala_siswa on public.skala_beban(siswa_id, modul);
+create index if not exists idx_bimbingan_siswa on public.bimbingan_ai(siswa_id, modul);
 
 -- Row Level Security: aktif TANPA kebijakan publik.
 -- Artinya tidak ada yang bisa mengakses tabel langsung dari internet;
@@ -56,8 +75,11 @@ alter table public.siswa          enable row level security;
 alter table public.progres_modul  enable row level security;
 alter table public.jawaban        enable row level security;
 alter table public.skala_beban    enable row level security;
+alter table public.bimbingan_ai   enable row level security;
 
 -- Migrasi: bila database pernah dibuat dengan versi lama (memakai kode kelas),
 -- baris berikut menghapus kolom & tabel kode kelas. Aman dijalankan berulang.
 alter table public.siswa drop column if exists kode_kelas;
 drop table if exists public.kelas;
+-- Kolom strategi refleksi (ditambahkan bersama Pembimbing Berpikir & kerangka RMT).
+alter table public.skala_beban add column if not exists strategi jsonb not null default '[]'::jsonb;

@@ -10,6 +10,17 @@ export default {
   ringkas: 'Bilangan negatif, substitusi pakai kurung, dan eliminasi.',
   ikon: '🔥',
   refleksi: 'Bagian mana yang paling sering membuatmu salah hitung? Tulis dengan kata-katamu.',
+  rmt: {
+    tujuan: 'Menghitung dengan bilangan negatif, mengganti huruf dengan angka (substitusi) memakai kurung, dan menghilangkan satu huruf dengan eliminasi.',
+    makna: 'Ketiga keterampilan ini dipakai terus di modul fungsi. Kalau tanda negatifnya rapi, rumus f(x) jadi mudah.',
+    sehariHari: { dari: 'Suhu di bawah nol, lantai basement (−1), untung dan rugi.', ke: 'Aturan tanda bilangan bulat, substitusi, dan eliminasi.' },
+    alat: ['Garis bilangan', 'Tabel aturan tanda', 'Kurung ( )', 'Persamaan'],
+    transendensi: {
+      aturan: 'Ganti huruf dengan angka di dalam kurung, kerjakan perkalian dulu, baru penjumlahan atau pengurangan.',
+      contoh: ['Suhu 5°C turun 2 derajat sebanyak 3 kali: 5 + 3 · (−2).', 'Rumus luas dan keliling bangun datar.', 'Rumus tarif taksi di Modul 6.'],
+      pertanyaan: 'Kenapa bilangan negatif harus ditulis di dalam kurung saat disubstitusi?',
+    },
+  },
   langkah: [
     {
       jenis: 'materi', label: 'Pengantar', judul: 'Aturan tanda perkalian',

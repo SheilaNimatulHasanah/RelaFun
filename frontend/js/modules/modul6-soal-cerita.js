@@ -11,6 +11,17 @@ export default {
   ringkas: 'Tarif taksi, sewa, parkir: semuanya f(x) = ax + b.',
   ikon: '🚕',
   refleksi: 'Tulis satu contoh lain dari kehidupanmu yang bisa dibuat menjadi f(x) = ax + b.',
+  rmt: {
+    tujuan: 'Mengubah soal cerita menjadi f(x) = ax + b, menghitungnya, lalu menafsirkan hasilnya dalam kalimat.',
+    makna: 'Inilah literasi matematika: memakai matematika untuk memutuskan hal nyata, misalnya memilih tarif yang lebih hemat.',
+    sehariHari: { dari: 'Tarif taksi, sewa lapangan, biaya parkir.', ke: 'Model f(x) = ax + b: a = tarif per satuan, b = nilai awal.' },
+    alat: ['Penanda a dan b di kalimat', 'Rumus f(x) = ax + b', 'Tabel pola', 'Kalimat jawaban'],
+    transendensi: {
+      aturan: 'Cari biaya yang dibayar sekali (b) dan biaya per satuan (a). Pola ini sama untuk banyak cerita.',
+      contoh: ['Les privat: biaya pendaftaran + biaya per pertemuan.', 'Tagihan listrik: biaya beban + harga per kWh.', 'Paket internet: biaya langganan + harga per GB tambahan.'],
+      pertanyaan: 'Dua ojek memasang tarif berbeda. Bagaimana caramu memilih yang lebih murah untuk jarak tertentu?',
+    },
+  },
   langkah: [
     {
       jenis: 'materi', label: 'Pengantar', judul: 'Fungsi di sekitar kita',
@@ -48,7 +59,7 @@ export default {
     { jenis: 'latihan', soal: 'm6-l1', judul: 'Tandai a dan b' },
     { jenis: 'latihan', soal: 'm6-l2', judul: 'Hitung ongkosnya' },
     {
-      jenis: 'materi', label: 'Pola', judul: 'Konteks beda, pola sama',
+      jenis: 'materi', label: 'Pola', siklus: 'Representasi', judul: 'Konteks beda, pola sama',
       tampil(el) {
         const baris = [
           ['🚕 Taksi', 'Rp4.000 per km', 'Rp7.000 buka pintu', 'f(x) = 4.000x + 7.000'],

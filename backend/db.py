@@ -47,6 +47,7 @@ class Repo(Protocol):
     def simpan_progres(self, siswa_id: str, modul: int, data: dict) -> dict: ...
     def simpan_jawaban(self, baris: list[dict]) -> int: ...
     def simpan_skala(self, baris: dict) -> None: ...
+    def simpan_bimbingan(self, baris: dict) -> None: ...
     def ambil_tabel(self, nama_tabel: str) -> list[dict]: ...
 
 
@@ -59,6 +60,7 @@ class RepoMemori:
         self.progres: dict[tuple[str, int], dict] = {}
         self.jawaban: dict[str, dict] = {}
         self.skala: dict[str, dict] = {}
+        self.bimbingan: dict[str, dict] = {}
 
     def buat_siswa(self, nama: str) -> dict:
         with self._kunci:
@@ -96,8 +98,14 @@ class RepoMemori:
             if baris["id_klien"] not in self.skala:
                 self.skala[baris["id_klien"]] = {**deepcopy(baris), "dibuat_pada": _sekarang()}
 
+    def simpan_bimbingan(self, baris: dict) -> None:
+        with self._kunci:
+            if baris["id_klien"] not in self.bimbingan:
+                self.bimbingan[baris["id_klien"]] = {**deepcopy(baris), "dibuat_pada": _sekarang()}
+
     def ambil_tabel(self, nama_tabel: str) -> list[dict]:
         sumber = {
+            "bimbingan_ai": self.bimbingan.values(),
             "siswa": self.siswa.values(),
             "progres_modul": self.progres.values(),
             "jawaban": self.jawaban.values(),
@@ -165,6 +173,9 @@ class RepoSupabase:
 
     def simpan_skala(self, baris: dict) -> None:
         self._tabel("skala_beban").upsert(baris, on_conflict="id_klien", ignore_duplicates=True).execute()
+
+    def simpan_bimbingan(self, baris: dict) -> None:
+        self._tabel("bimbingan_ai").upsert(baris, on_conflict="id_klien", ignore_duplicates=True).execute()
 
     def ambil_tabel(self, nama_tabel: str) -> list[dict]:
         semua: list[dict] = []

@@ -7,7 +7,7 @@ import { fmt, fmtSub, h, kotakInfo, MINUS } from '../ui.js';
 import { buatDiagramPanah } from './arrowDiagram.js';
 import { buatBidangKartesius, rentangUntuk } from './cartesian.js';
 import { buatUmpanBalik } from './feedback.js';
-import { buatPetunjuk } from './hintBox.js';
+import { buatPembimbing } from './pembimbingAI.js';
 import { buatSorotTeks } from './textHighlighter.js';
 
 const TIPS_DIAGRAM = '✋ Tarik dari kiri ke kanan, atau ketuk anggota kiri lalu ketuk pasangannya di kanan. Ketuk panah untuk menghapusnya.';
@@ -303,7 +303,7 @@ export function tampilkanSoal(soal, { mode = 'latihan', jawabanAwal = null, onJa
   let sudahBenar = false;
 
   const umpan = buatUmpanBalik();
-  const petunjuk = mode === 'latihan' ? buatPetunjuk(soal.hint) : null;
+  const pembimbing = mode === 'latihan' ? buatPembimbing(soal, { ambilJawaban: () => masukan.ambil() }) : null;
   const masukan = buatMasukan(soal, jawabanAwal, () => {
     onJawab?.(masukan.ambil());
     if (!sudahBenar) umpan.sembunyi();
@@ -340,7 +340,8 @@ export function tampilkanSoal(soal, { mode = 'latihan', jawabanAwal = null, onJa
         umpan.tampil('benar', '✅ Benar!', soal.pembahasan);
         tombolPembahasan.hidden = true;
       } else {
-        umpan.tampil('salah', '❌ Belum tepat.', pesanSalah(soal, jawaban, masukan), 'Coba lagi, atau buka petunjuk 💡.');
+        umpan.tampil('salah', '❌ Belum tepat.', pesanSalah(soal, jawaban, masukan), 'Coba lagi, atau minta bimbingan 🧭.');
+        pembimbing.tawarkanBantuan();
         if (percobaan >= 2 && pembahasan.hidden) tombolPembahasan.hidden = false;
       }
       onCek?.({
@@ -348,7 +349,7 @@ export function tampilkanSoal(soal, { mode = 'latihan', jawabanAwal = null, onJa
         jawaban,
         benar,
         percobaan_ke: percobaan,
-        jumlah_hint: petunjuk.jumlah(),
+        jumlah_hint: pembimbing.jumlah(),
         durasi_detik: Math.round((performance.now() - mulai) / 1000),
       });
     }
@@ -356,7 +357,7 @@ export function tampilkanSoal(soal, { mode = 'latihan', jawabanAwal = null, onJa
     kartu.append(
       h('div', { class: 'baris-tombol baris-cek' }, tombolCek),
       umpan.el,
-      petunjuk.el,
+      pembimbing.el,
       tombolPembahasan,
       pembahasan,
     );

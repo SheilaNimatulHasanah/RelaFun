@@ -2,7 +2,7 @@ import pytest
 
 from backend.app import create_app
 from backend.db import RepoMemori
-from backend.routes import pembatas_masuk
+from backend.routes import pembatas_bimbingan, pembatas_masuk
 
 
 @pytest.fixture
@@ -13,7 +13,9 @@ def repo():
 @pytest.fixture
 def app(repo):
     pembatas_masuk._catatan.clear()
-    return create_app({"TESTING": True, "SECRET_KEY": "kunci-tes"}, repo=repo)
+    pembatas_bimbingan._catatan.clear()
+    # Tanpa klien AI (AI_AKTIF=False) agar tes tidak pernah menghubungi Gemini sungguhan.
+    return create_app({"TESTING": True, "SECRET_KEY": "kunci-tes", "AI_AKTIF": False}, repo=repo)
 
 
 @pytest.fixture

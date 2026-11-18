@@ -24,6 +24,17 @@ export default {
   ringkas: 'Input x masuk, diproses, keluar sebagai f(x).',
   ikon: '⚙️',
   refleksi: 'Ceritakan cara kerja mesin f(x) = 2x + 1 dengan kata-katamu sendiri.',
+  rmt: {
+    tujuan: 'Menghitung nilai fungsi f(x) = ax + b langkah demi langkah dan memahami arti a dan b.',
+    makna: 'Rumus f(x) adalah “mesin” yang mengubah input menjadi output. Dengan rumus, kamu bisa menghitung output untuk input berapa pun tanpa menggambar.',
+    sehariHari: { dari: 'Mesin jus: masukkan buah, keluar jus.', ke: 'Fungsi: masukkan x, keluar f(x) = ax + b.' },
+    alat: ['Mesin fungsi', 'Rumus f(x) = ax + b', 'Tabel nilai', 'Grafik'],
+    transendensi: {
+      aturan: 'Untuk menghitung f(x): ganti x dengan angka di dalam kurung, kalikan dengan a, lalu tambah b.',
+      contoh: ['Mengubah suhu Celsius ke Fahrenheit: F = 1,8 · C + 32.', 'Total biaya parkir menurut lama jam parkir.', 'Jumlah tabungan setelah x minggu.'],
+      pertanyaan: 'Pada rumus suhu F = 1,8 · C + 32, mana a dan mana b? Apa artinya?',
+    },
+  },
   langkah: [
     {
       jenis: 'materi', label: 'Pengantar', judul: 'Fungsi seperti mesin',
@@ -37,7 +48,7 @@ export default {
       },
     },
     {
-      jenis: 'materi', label: 'Eksplorasi', judul: 'Geser x, lihat titiknya bergerak',
+      jenis: 'materi', label: 'Eksplorasi', siklus: 'Manipulasi', judul: 'Geser x, lihat titiknya bergerak',
       tampil(el) {
         const a = 2;
         const b = 1;

@@ -16,6 +16,17 @@ export default {
   ringkas: 'Fungsi: tidak boleh jomblo, tidak boleh mendua.',
   ikon: '🎯',
   refleksi: 'Jelaskan dengan kata-katamu: kapan sebuah relasi disebut fungsi? (Bayangkan kamu menjelaskannya ke teman.)',
+  rmt: {
+    tujuan: 'Membedakan relasi biasa dan fungsi: setiap anggota A punya tepat satu pasangan di B.',
+    makna: 'Fungsi membuat hasil bisa dipastikan: satu input selalu memberi satu output. Inilah dasar rumus f(x).',
+    sehariHari: { dari: 'Setiap siswa punya tepat satu nomor absen.', ke: 'Fungsi: anggota A tidak boleh jomblo dan tidak boleh mendua.' },
+    alat: ['Diagram panah', 'Pasangan berurutan', 'Aturan “jomblo” & “mendua”'],
+    transendensi: {
+      aturan: 'Sebuah relasi disebut fungsi jika SETIAP anggota daerah asal punya TEPAT SATU pasangan.',
+      contoh: ['Setiap orang → golongan darahnya (fungsi).', 'Setiap barang di kasir → harganya (fungsi).', 'Setiap siswa → hobinya (bisa bukan fungsi, karena hobi bisa lebih dari satu).'],
+      pertanyaan: 'Apakah “setiap siswa → tanggal lahirnya” sebuah fungsi? Apa alasanmu?',
+    },
+  },
   langkah: [
     {
       jenis: 'materi', label: 'Pengantar', judul: 'Fungsi = relasi khusus',
