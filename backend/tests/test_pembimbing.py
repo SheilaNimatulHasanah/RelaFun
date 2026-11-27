@@ -207,3 +207,93 @@ def test_skala_beban_menyimpan_strategi_yang_dikenal(klien_masuk, repo):
     })
     assert respons.status_code == 200
     assert repo.ambil_tabel("skala_beban")[0]["strategi"] == ["baca_ulang", "diagram"]
+
+
+# ================================================================ Bantu Kak! versi Beranda (chat umum)
+
+from backend.app import AKAR  # noqa: E402
+from backend.pembimbing import (  # noqa: E402
+    PESAN_CADANGAN_UMUM,
+    instruksi_sistem_umum,
+    rapikan_balasan_umum,
+    susun_permintaan_umum,
+    tampak_menyelesaikan_soal,
+)
+
+
+def test_rapikan_balasan_umum_valid():
+    hasil = rapikan_balasan_umum(json.dumps({"pesan": "Relasi itu hubungan.", "pertanyaan": "Contohnya apa?"}))
+    assert hasil == {"pesan": "Relasi itu hubungan.", "pertanyaan": "Contohnya apa?"}
+
+
+def test_rapikan_balasan_umum_blok_kode_dan_dipotong():
+    teks = '```json\n' + json.dumps({"pesan": "x " * 400}) + '\n```'
+    hasil = rapikan_balasan_umum(teks)
+    assert len(hasil["pesan"]) <= 420 and hasil["pertanyaan"] == ""
+
+
+@pytest.mark.parametrize("teks", ["{rusak", "[1, 2]", '{"pesan": ""}', '{"pesan": "   "}', ""])
+def test_rapikan_balasan_umum_menolak(teks):
+    assert rapikan_balasan_umum(teks) is None
+
+
+def test_heuristik_menyelesaikan_soal():
+    assert tampak_menyelesaikan_soal("Jadi jawabannya = 12.")
+    assert tampak_menyelesaikan_soal("Hasilnya adalah Rp27.000")
+    assert not tampak_menyelesaikan_soal("Fungsi itu relasi khusus. Contoh f(2) = 5 artinya input 2 menghasilkan 5.")
+
+
+def test_prompt_umum_tanpa_bank_soal_kunci_maupun_pembahasan():
+    instruksi = instruksi_sistem_umum()
+    assert 'Kamu adalah "Bantu Kak!"' in instruksi and "JANGAN membantu soal Kuis" in instruksi
+    assert "<pesan_siswa>" in instruksi
+    prompt = instruksi + susun_permintaan_umum("Apa itu fungsi?", [])[0]["parts"][0]["text"]
+    bank = json.loads((AKAR / "data" / "soal.json").read_text(encoding="utf-8"))["soal"]
+    for soal in bank:
+        assert soal["pembahasan"] not in prompt, soal["id"]
+        assert soal["teks"] not in prompt, soal["id"]
+    assert "Kunci" not in prompt and "Pembahasan" not in prompt
+
+
+def _minta_umum(klien, **ubah):
+    data = {"id_klien": "u-1", "pesan": "Apa beda relasi dan fungsi?", "riwayat": []}
+    data.update(ubah)
+    return klien.post("/api/bimbingan-umum", json=data)
+
+
+def test_bimbingan_umum_perlu_masuk(klien):
+    assert _minta_umum(klien).status_code == 401
+
+
+@pytest.mark.parametrize("pesan", ["", "   ", None, "x" * 301])
+def test_bimbingan_umum_validasi_pesan(klien_masuk, pesan):
+    assert _minta_umum(klien_masuk, pesan=pesan).status_code == 400
+
+
+def test_bimbingan_umum_ai_mati_memakai_cadangan(klien_masuk, repo):
+    data = _minta_umum(klien_masuk).get_json()["data"]
+    assert data == {"pesan": PESAN_CADANGAN_UMUM, "pertanyaan": "", "sumber": "cadangan"}
+    log = repo.ambil_tabel("bimbingan_ai")
+    assert log[0]["tahap"] == "umum" and log[0]["soal_id"] is None and "nama" not in log[0]
+
+
+def test_bimbingan_umum_dari_gemini_tanpa_nama(repo):
+    ai = AIPalsu(json.dumps({"pesan": "Fungsi: tiap anggota A punya tepat satu pasangan.",
+                             "pertanyaan": "Apakah nomor absen termasuk fungsi?"}))
+    klien = _klien_dengan_ai(repo, ai)
+    data = _minta_umum(klien).get_json()["data"]
+    assert data["sumber"] == "gemini" and data["pertanyaan"].startswith("Apakah")
+    assert "Rina" not in ai.dipanggil[0] and ai.instruksi[0] == instruksi_sistem_umum()
+
+
+def test_bimbingan_umum_jawaban_bocor_diganti_cadangan(repo):
+    ai = AIPalsu(json.dumps({"pesan": "Jadi jawabannya = 12.", "pertanyaan": ""}))
+    klien = _klien_dengan_ai(repo, ai)
+    data = _minta_umum(klien).get_json()["data"]
+    assert data["sumber"] == "cadangan" and data["pesan"] == PESAN_CADANGAN_UMUM
+
+
+def test_bimbingan_umum_dibatasi_per_menit(klien_masuk, app):
+    for i in range(app.config["BATAS_BIMBINGAN_PER_MENIT"]):
+        assert _minta_umum(klien_masuk, id_klien=f"u-{i}").status_code == 200
+    assert _minta_umum(klien_masuk, id_klien="u-akhir").status_code == 429

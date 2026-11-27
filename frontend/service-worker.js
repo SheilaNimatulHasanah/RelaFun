@@ -1,7 +1,7 @@
 // Service worker RelaFun: menyimpan tampilan aplikasi di HP agar terbuka instan dan bisa offline.
 // PENTING: naikkan VERSI_CACHE setiap kali ada file frontend yang berubah.
 
-const VERSI_CACHE = 'relafun-v4';
+const VERSI_CACHE = 'relafun-v6';
 
 const ASET = [
   '/',
@@ -25,6 +25,7 @@ const ASET = [
   '/js/soal.js',
   '/js/ui.js',
   '/js/components/arrowDiagram.js',
+  '/js/components/bantuKakBeranda.js',
   '/js/components/cartesian.js',
   '/js/components/feedback.js',
   '/js/components/functionMachine.js',

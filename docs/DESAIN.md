@@ -431,6 +431,7 @@ Semua respons JSON: sukses `{"ok": true, "data": ...}`, gagal `{"ok": false, "pe
 | POST | `/api/kuis/<modul>` | `{jawaban: [{soal_id, jawaban}], ...}` | skor + rincian benar/salah | ya |
 | POST | `/api/skala-beban` | `{modul, skor, strategi[], penjelasan}` | — | ya |
 | POST | `/api/bimbingan` | `{id_klien, soal_id, tahap, jawaban, pesan?, riwayat[≤6], bantuan_ke}` | `{fase, jenis, pesan, pertanyaan, sumber}` | ya |
+| POST | `/api/bimbingan-umum` | `{id_klien, pesan, riwayat[≤6]}` | `{pesan, pertanyaan, sumber}` — chat Bantu Kak! di Beranda (konsep saja, tanpa bank soal) | ya |
 | GET | `/data/soal.json` | — | bank soal | tidak |
 
 Validasi & perlindungan:

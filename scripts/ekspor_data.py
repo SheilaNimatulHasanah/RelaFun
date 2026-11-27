@@ -101,6 +101,7 @@ def main() -> None:
     tulis_csv(folder / "ringkasan_per_modul.csv", ringkasan)
 
     print(f"\nJumlah siswa: {len(data['siswa'])}")
+    print(f"Pertanyaan ke Bantu Kak! di Beranda: {sum(1 for b in data['bimbingan_ai'] if b.get('tahap') == 'umum')}")
     print(f"{'Modul':<6}{'Skor kuis':>11}{'Beban (1-9)':>13}{'Latihan benar %':>17}")
     for r in ringkasan:
         print(f"{r['modul']:<6}{r['rata_skor_kuis']:>11}{r['rata_skala_beban_1_9']:>13}{r['persen_latihan_benar']:>17}")

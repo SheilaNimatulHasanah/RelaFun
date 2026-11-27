@@ -213,6 +213,41 @@ table { border-collapse: collapse; }
   border: 2px solid var(--utama); border-radius: 999px;
 }
 .tombol-garis:hover { background: var(--utama-lembut); }
+
+/* Panel chat Bantu Kak! di Beranda */
+.bantu-kak-beranda-panel { margin-top: 12px; }
+.bantu-kak-beranda-daftar {
+  list-style: none; margin: 0; padding: 0;
+  display: flex; flex-direction: column; gap: 8px;
+  max-height: 50vh; overflow-y: auto;
+}
+.bantu-kak-beranda-daftar li + li { margin-top: 0; }
+.bantu-kak-beranda-gelembung {
+  max-width: 88%; padding: 8px 12px;
+  border-radius: var(--radius); line-height: 1.45;
+}
+.bantu-kak-beranda-gelembung p { margin: 0 0 4px; }
+.bantu-kak-beranda-gelembung p:last-child { margin-bottom: 0; }
+.bantu-kak-beranda-dari-kak {
+  align-self: flex-start;
+  background: var(--info-lembut); color: var(--teks);
+  border-bottom-left-radius: var(--radius-kecil);
+}
+.bantu-kak-beranda-dari-siswa {
+  align-self: flex-end;
+  background: var(--utama); color: var(--utama-teks);
+  border-bottom-right-radius: var(--radius-kecil);
+}
+.bantu-kak-beranda-pertanyaan { font-weight: 600; }
+.bantu-kak-beranda-catatan { font-size: 0.75rem; color: var(--teks-redup); }
+.bantu-kak-beranda-formulir { margin-top: 10px; }
+.bantu-kak-beranda-baris { display: flex; gap: 8px; align-items: stretch; }
+.bantu-kak-beranda-input {
+  flex: 1; min-width: 0; min-height: var(--sentuh);
+  padding: 8px 10px; font: inherit;
+  color: var(--teks); background: var(--permukaan);
+  border: 1px solid var(--garis); border-radius: var(--radius-kecil); resize: vertical;
+}
 .tombol-lanjut { margin: 8px 0 4px; text-align: center; }
 .daftar-modul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
 .daftar-modul li + li { margin-top: 0; }

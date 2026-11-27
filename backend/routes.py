@@ -20,12 +20,17 @@ from flask import Blueprint, current_app, jsonify, request, session
 from .gemini import GalatAI
 from .pembimbing import (
     TAHAP,
+    balasan_cadangan_umum,
     instruksi_sistem,
+    instruksi_sistem_umum,
     jawaban_bocor,
     konteks_soal,
     petunjuk_cadangan,
     rapikan_balasan,
+    rapikan_balasan_umum,
     susun_permintaan,
+    susun_permintaan_umum,
+    tampak_menyelesaikan_soal,
 )
 from .penilaian import hitung_skor_kuis, nilai_soal
 
@@ -385,6 +390,62 @@ def bimbingan(siswa_id: str):
         "pesan_siswa": pesan,
         "balasan": f"{balasan['pesan']} {balasan['pertanyaan']}".strip(),
         "fase": balasan["fase"],
+        "sumber": sumber,
+    })
+    return sukses({**balasan, "sumber": sumber})
+
+
+@api.post("/bimbingan-umum")
+@perlu_masuk
+def bimbingan_umum(siswa_id: str):
+    """Bantu Kak! di Beranda: tanya-jawab KONSEP Relasi & Fungsi, tidak terikat soal dan tidak menyelesaikan soal."""
+    data = ambil_json()
+    if not isinstance(data, dict):
+        return gagal("Data tidak valid.")
+    id_klien = teks_id(data.get("id_klien"))
+    if id_klien is None:
+        return gagal("Data bimbingan tidak valid.")
+    pesan = data.get("pesan")
+    if not isinstance(pesan, str) or not pesan.strip():
+        return gagal("Tulis dulu pertanyaanmu, ya.")
+    if len(pesan) > MAKS_PESAN_SISWA:
+        return gagal(f"Pesan maksimal {MAKS_PESAN_SISWA} huruf.")
+    pesan = " ".join(pesan.split())
+    riwayat = _rapikan_riwayat(data.get("riwayat"))
+    if riwayat is None:
+        return gagal("Riwayat tidak valid.")
+
+    if not pembatas_bimbingan.boleh(siswa_id, current_app.config["BATAS_BIMBINGAN_PER_MENIT"]):
+        return gagal("Kamu sudah banyak bertanya dalam satu menit. Coba pikirkan dulu, lalu tanya lagi sebentar lagi.", 429)
+
+    balasan, sumber = None, "cadangan"
+    klien_ai = current_app.extensions.get("klien_ai")
+    if klien_ai is not None:
+        try:
+            balasan = rapikan_balasan_umum(
+                klien_ai.buat_balasan(instruksi_sistem_umum(), susun_permintaan_umum(pesan, riwayat))
+            )
+            if balasan and tampak_menyelesaikan_soal(f"{balasan['pesan']} {balasan['pertanyaan']}"):
+                log.warning("Balasan Bantu Kak! Beranda tampak menyelesaikan soal; diganti balasan cadangan.")
+                balasan = None
+            if balasan:
+                sumber = "gemini"
+        except GalatAI:
+            balasan = None
+    if balasan is None:
+        balasan = balasan_cadangan_umum()
+
+    repo().simpan_bimbingan({
+        "id_klien": id_klien,
+        "siswa_id": siswa_id,
+        "modul": None,
+        "soal_id": None,
+        "tahap": "umum",
+        "bantuan_ke": None,
+        "jawaban_benar": None,
+        "pesan_siswa": pesan,
+        "balasan": f"{balasan['pesan']} {balasan['pertanyaan']}".strip(),
+        "fase": None,
         "sumber": sumber,
     })
     return sukses({**balasan, "sumber": sumber})

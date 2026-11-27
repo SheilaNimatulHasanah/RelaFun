@@ -54,4 +54,5 @@ export const api = {
   kuis: (modul, data) => panggil('POST', `/api/kuis/${modul}`, data),
   skalaBeban: (data) => panggil('POST', '/api/skala-beban', data),
   bimbingan: (data) => panggil('POST', '/api/bimbingan', data, { batasWaktu: 20000 }),
+  bimbinganUmum: (data) => panggil('POST', '/api/bimbingan-umum', data, { batasWaktu: 20000 }),
 };

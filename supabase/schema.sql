@@ -52,9 +52,9 @@ create table if not exists public.bimbingan_ai (
   id             bigint generated always as identity primary key,
   id_klien       text unique,
   siswa_id       uuid not null references public.siswa(id) on delete cascade,
-  modul          smallint not null check (modul between 0 and 6),
-  soal_id        text not null,
-  tahap          text not null check (tahap in ('pahami', 'rencana', 'periksa')),
+  modul          smallint check (modul between 0 and 6),          -- kosong untuk chat Beranda
+  soal_id        text,                                            -- kosong untuk chat Beranda
+  tahap          text not null check (tahap in ('pahami', 'rencana', 'periksa', 'umum')),
   bantuan_ke     smallint,
   jawaban_benar  boolean,
   pesan_siswa    text check (char_length(pesan_siswa) <= 300),
@@ -83,3 +83,9 @@ alter table public.siswa drop column if exists kode_kelas;
 drop table if exists public.kelas;
 -- Kolom strategi refleksi (ditambahkan bersama Pembimbing Berpikir & kerangka RMT).
 alter table public.skala_beban add column if not exists strategi jsonb not null default '[]'::jsonb;
+-- Bantu Kak! versi Beranda (chat umum) dicatat di bimbingan_ai dengan tahap 'umum', tanpa modul/soal.
+alter table public.bimbingan_ai alter column modul drop not null;
+alter table public.bimbingan_ai alter column soal_id drop not null;
+alter table public.bimbingan_ai drop constraint if exists bimbingan_ai_tahap_check;
+alter table public.bimbingan_ai add constraint bimbingan_ai_tahap_check
+  check (tahap in ('pahami', 'rencana', 'periksa', 'umum'));

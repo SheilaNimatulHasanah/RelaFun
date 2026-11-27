@@ -168,7 +168,7 @@ Setiap layar/fitur baru **wajib** lolos daftar periksa ini. Kode dalam kurung me
 - Warna hanya dari variabel CSS di `css/tokens.css`.
 - Ukuran area sentuh minimal **44 × 44 px**.
 - Gunakan `textContent` (bukan `innerHTML`) untuk menampilkan input siswa.
-- Setiap kali aset frontend berubah, **naikkan versi cache** di `service-worker.js` (`const VERSI_CACHE = 'relafun-v4'`).
+- Setiap kali aset frontend berubah, **naikkan versi cache** di `service-worker.js` (`const VERSI_CACHE = 'relafun-v6'`).
 
 ### Python
 - Ikuti **PEP 8**; nama fungsi/variabel `snake_case` berbahasa Indonesia (`hitung_skor_kuis`, `simpan_jawaban`).
