@@ -196,6 +196,23 @@ table { border-collapse: collapse; }
 .formulir-masuk .tombol-besar { margin-top: 16px; }
 
 .sapaan h2 { margin-bottom: 0; }
+
+/* Kartu perkenalan Bantu Kak! di Beranda */
+.kartu-bantu-kak { border: 1px solid var(--utama-lembut); }
+.kepala-bantu-kak { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.kepala-bantu-kak .judul-kartu { margin: 0; }
+.ikon-bantu-kak {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--utama); color: var(--utama-teks);
+  font-size: 1.2rem;
+}
+.catatan-bantu-kak { color: var(--teks-redup); font-size: 0.9rem; }
+.tombol-garis {
+  background: transparent; color: var(--utama);
+  border: 2px solid var(--utama); border-radius: 999px;
+}
+.tombol-garis:hover { background: var(--utama-lembut); }
 .tombol-lanjut { margin: 8px 0 4px; text-align: center; }
 .daftar-modul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
 .daftar-modul li + li { margin-top: 0; }

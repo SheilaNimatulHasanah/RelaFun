@@ -17,11 +17,26 @@ function statusModul(modul) {
   return { kelas: 'baru', teks: 'Belum dimulai' };
 }
 
+// Kartu perkenalan pembimbing AI. Tombol mengarah ke modul tujuan (bila ada) agar siswa bisa langsung mencoba.
+function kartuBantuKak(tujuan) {
+  return h('section', { class: 'kartu kartu-bantu-kak', 'aria-label': 'Kenalan dengan Bantu Kak!' },
+    h('div', { class: 'kepala-bantu-kak' },
+      h('span', { class: 'ikon-bantu-kak', 'aria-hidden': 'true' }, '💬'),
+      h('h2', { class: 'judul-kartu' }, 'Kenalan dengan Bantu Kak!')),
+    h('p', {}, 'Kakak pembimbing yang menemanimu berpikir langkah demi langkah. ',
+      'Bantu Kak! tidak memberi jawaban, tapi membantumu menemukannya sendiri.'),
+    h('p', { class: 'catatan-bantu-kak' }, 'Ada di soal Latihan. Tidak tersedia saat Kuis.'),
+    tujuan
+      ? h('a', { class: 'tombol tombol-garis', href: `#/modul/${tujuan.nomor}` }, 'Coba tanya Bantu Kak!')
+      : null);
+}
+
 export function halamanBeranda(wadah, { keMasuk }) {
   const profil = ambilProfil();
 
   const terakhir = ambilModul(modulTerakhir());
   const lanjut = terakhir && !ambilProgres(terakhir.nomor).selesai ? terakhir : null;
+  const tujuan = lanjut || DAFTAR_MODUL.find((m) => modulTerbuka(m.nomor)) || null;
 
   const kartuModul = DAFTAR_MODUL.map((m) => {
     const status = statusModul(m);
@@ -57,6 +72,7 @@ export function halamanBeranda(wadah, { keMasuk }) {
     h('section', { class: 'sapaan' },
       h('h2', {}, `Halo, ${profil?.nama || 'teman'} 👋`)),
     kartuPasang(),
+    kartuBantuKak(tujuan),
     lanjut
       ? h('a', { class: 'tombol tombol-utama tombol-besar tombol-lanjut', href: `#/modul/${lanjut.nomor}` },
         `▶ Lanjutkan: Modul ${lanjut.nomor} · ${lanjut.judul}`)
