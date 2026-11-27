@@ -56,7 +56,7 @@ Wawancara siswa S01 (lihat `ANALISIS.md`) menunjukkan bahwa siswa mudah memahami
 | U1 | Masuk dengan nama panggilan | `POST /api/masuk` (Flask) memvalidasi nama, membuat data siswa, dan memberi sesi cookie; **tanpa kode kelas** sehingga siapa pun bisa langsung belajar | Wajib |
 | U2 | Beranda & daftar modul | Menampilkan modul, status (belum/sedang/selesai), lanjutkan dari langkah terakhir | Wajib |
 | U3 | Mini-review prasyarat | Operasi bilangan bulat (tanda negatif), substitusi, eliminasi sederhana; bisa dilewati jika lulus tes singkat | Wajib |
-| U4 | Petunjuk bertingkat | Hint 1 (arah), Hint 2 (langkah), Hint 3 (contoh serupa); kini disajikan lewat Pembimbing Berpikir (U14) dan menjadi cadangan saat AI tidak tersedia; jumlah bantuan dicatat | Wajib |
+| U4 | Petunjuk bertingkat | Hint 1 (arah), Hint 2 (langkah), Hint 3 (contoh serupa); kini disajikan lewat Bantu Kak! (U14) dan menjadi cadangan saat AI tidak tersedia; jumlah bantuan dicatat | Wajib |
 | U5 | Umpan balik penjelas | Jika salah: tunjukkan bagian yang keliru + alasannya | Wajib |
 | U6 | Skala beban kognitif | Setelah tiap modul: "Seberapa besar usaha pikiranmu?" (1–9) | Wajib |
 | U7 | Penyimpanan progres & jawaban | Lewat API Flask ke Supabase; antrean lokal saat offline, sinkron ulang otomatis | Wajib |
@@ -66,12 +66,12 @@ Wawancara siswa S01 (lihat `ANALISIS.md`) menunjukkan bahwa siswa mudah memahami
 | U11 | Mode offline | Service worker menyimpan tampilan & bank soal; latihan tetap bisa dikerjakan tanpa internet | Wajib |
 | U12 | Penilaian kuis di server | Skor kuis dihitung Python (`penilaian.py`) agar data penelitian terpercaya | Wajib |
 | U13 | Ekspor data penelitian | Skrip Python `scripts/ekspor_data.py` → CSV + ringkasan per modul (termasuk jumlah bimbingan per fase RMT) | Wajib |
-| U14 | **Pembimbing Berpikir (AI Gemini)** | Di setiap latihan (bukan kuis): siswa memilih di mana ia bingung — ① memahami soal (Input), ② merencanakan (Elaborasi), ③ memeriksa jawaban (Output/Validasi) — atau menulis pertanyaan. AI membalas satu langkah kecil + satu pertanyaan pengarah, sesuai tingkat kesulitan, **tanpa memberi jawaban akhir**. Mengelola beban intrinsik (satu langkah), ekstrinsik (balasan singkat, panel tertutup sampai diminta), dan germane (mengajak menjelaskan/menghubungkan). Offline/AI mati → petunjuk tersimpan. | Wajib |
+| U14 | **Bantu Kak! (AI Gemini)** | Di setiap latihan (bukan kuis): siswa memilih di mana ia bingung — ① memahami soal (Input), ② merencanakan (Elaborasi), ③ memeriksa jawaban (Output/Validasi) — atau menulis pertanyaan. AI membalas satu langkah kecil + satu pertanyaan pengarah, sesuai tingkat kesulitan, **tanpa memberi jawaban akhir**. Mengelola beban intrinsik (satu langkah), ekstrinsik (balasan singkat, panel tertutup sampai diminta), dan germane (mengajak menjelaskan/menghubungkan). Offline/AI mati → petunjuk tersimpan. | Wajib |
 | U15 | **Kerangka Rigorous Mathematical Thinking (RMT)** | Setiap modul: langkah *Tujuan & makna* (MLE: intensionalitas, makna, jembatan konsep sehari-hari → konsep ilmiah, alat berpikir), label siklus Representasi/Manipulasi/Validasi, langkah *Hubungkan* (transendensi), dan refleksi metakognitif (skala beban + strategi yang dipakai + kalimat refleksi) | Wajib |
 
 ### 6.2 Modul Pembelajaran (urutan sederhana → kompleks, sesuai DS02)
 
-Setiap modul mengikuti alur RMT: **Tujuan & makna → Pengantar → Eksplorasi → Contoh → Latihan (dibimbing Pembimbing Berpikir) → Kuis singkat → Hubungkan (transendensi) → Refleksi metakognitif**.
+Setiap modul mengikuti alur RMT: **Tujuan & makna → Pengantar → Eksplorasi → Contoh → Latihan (dibimbing Bantu Kak!) → Kuis singkat → Hubungkan (transendensi) → Refleksi metakognitif**.
 Dasar teori: *Rigorous Mathematical Thinking* (Kinard & Kozulin) — integrasi alat psikologis (Vygotsky) dan Pengalaman Belajar Termediasi/MLE (Feuerstein); rincian pemetaan di `DESAIN.md` §11.
 
 **Modul 1 — Mengenal Relasi**

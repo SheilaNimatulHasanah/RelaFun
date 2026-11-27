@@ -16,7 +16,7 @@ Baca juga dokumen di folder `docs/` sebelum mengerjakan fitur baru.
 | Bahasa pemrograman | **Python** (backend Flask) + **JavaScript** (frontend PWA) |
 | Tujuan | Mengelola *cognitive load* siswa agar kemampuan **literasi matematika** meningkat |
 | Model pembelajaran | **Rigorous Mathematical Thinking (RMT)** — Kinard & Kozulin (lihat `docs/DESAIN.md` §11) |
-| Kecerdasan | **Pembimbing Berpikir** berbasis Google Gemini: membimbing proses berpikir bertahap, tidak memberi jawaban akhir |
+| Kecerdasan | **Bantu Kak!** berbasis Google Gemini: membimbing proses berpikir bertahap, tidak memberi jawaban akhir |
 | Model pengembangan | ADDIE (Analysis → Design → Development → Implementation → Evaluation) |
 | Dasar kebutuhan | Wawancara siswa S01 (lihat `docs/ANALISIS.md`) |
 
@@ -99,7 +99,7 @@ aplikasi Flask yang **sama persis** dengan di laptop.
 │   ├── db.py                   # RepoSupabase (produksi) & RepoMemori (MODE DEMO/tes)
 │   ├── routes.py               # Blueprint /api
 │   ├── penilaian.py            # cek jawaban per tipe soal, hitung skor kuis
-│   ├── pembimbing.py           # Pembimbing Berpikir: instruksi RMT + CLT, pengaman, petunjuk cadangan
+│   ├── pembimbing.py           # Bantu Kak!: instruksi RMT + CLT, pengaman, petunjuk cadangan
 │   ├── gemini.py               # klien REST Google Gemini (satu-satunya yang memanggil AI)
 │   └── tests/                  # test_penilaian, test_api, test_soal, test_pwa, test_vercel, test_pembimbing
 ├── frontend/                   # ===== JAVASCRIPT (PWA) =====
@@ -157,7 +157,7 @@ Setiap layar/fitur baru **wajib** lolos daftar periksa ini. Kode dalam kurung me
 - [ ] Modul baru punya isian `rmt` (`tujuan`, `makna`, `sehariHari`, `alat`, `transendensi`) → otomatis menjadi langkah *Tujuan & makna* dan *Hubungkan* (MLE: intensionalitas, makna, transendensi).
 - [ ] Konsep dibangun dari **konsep sehari-hari → konsep ilmiah** memakai alat psikologis (diagram, tabel, koordinat, rumus, bahasa matematika).
 - [ ] Latihan dibimbing siklus **Input (memahami) → Elaborasi (merencanakan) → Output (menulis & memeriksa)**; langkah kunci diberi label `siklus` Representasi/Manipulasi/Validasi.
-- [ ] Pembimbing Berpikir **tidak pernah memberi jawaban akhir**; satu langkah + satu pertanyaan per balasan; tidak ada di kuis.
+- [ ] Bantu Kak! **tidak pernah memberi jawaban akhir**; satu langkah + satu pertanyaan per balasan; tidak ada di kuis.
 - [ ] Modul diakhiri **refleksi metakognitif** (skala beban + strategi + kalimat).
 
 ## 6. Konvensi Kode

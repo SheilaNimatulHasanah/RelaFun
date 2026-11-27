@@ -63,7 +63,7 @@ def create_app(pengaturan: dict | None = None, repo: Any = None, klien_ai: Any =
     if app.config["MODE_DEMO"] and not app.config.get("TESTING"):
         log.warning("MODE DEMO: Supabase belum diatur. Data hanya di memori dan hilang saat server dimatikan.")
 
-    # Pembimbing Berpikir (Gemini). Tanpa kunci / AI_AKTIF=0 → petunjuk cadangan tanpa AI.
+    # Bantu Kak! (Gemini). Tanpa kunci / AI_AKTIF=0 → petunjuk cadangan tanpa AI.
     if klien_ai is None and app.config["AI_AKTIF"]:
         klien_ai = KlienGemini(app.config["GEMINI_API_KEY"], app.config["GEMINI_MODEL"])
     app.extensions["klien_ai"] = klien_ai

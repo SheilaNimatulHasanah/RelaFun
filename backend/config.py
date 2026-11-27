@@ -51,7 +51,7 @@ def buat_config() -> dict:
         "MAX_CONTENT_LENGTH": 256 * 1024,
         # Batas percobaan masuk per IP per menit.
         "BATAS_MASUK_PER_MENIT": 10,
-        # Pembimbing Berpikir (AI Gemini). Kunci HANYA di server (.env / Vercel), tidak pernah di frontend.
+        # Bantu Kak! (AI Gemini). Kunci HANYA di server (.env / Vercel), tidak pernah di frontend.
         "GEMINI_API_KEY": kunci_gemini,
         "GEMINI_MODEL": os.getenv("GEMINI_MODEL", "").strip() or "gemini-3.8-flash",
         # AI_AKTIF=0 mematikan AI dengan cepat; pembimbing tetap jalan memakai petunjuk cadangan.

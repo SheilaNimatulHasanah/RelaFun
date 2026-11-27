@@ -32,7 +32,7 @@ const STRATEGI = [
   ['grafik', '📈 Melihat grafik'],
   ['substitusi_balik', '✔️ Mengecek dengan substitusi balik'],
   ['contoh', '🧩 Melihat contoh'],
-  ['tanya_pembimbing', '🧭 Bertanya ke Pembimbing Berpikir'],
+  ['tanya_pembimbing', '🙋 Bertanya ke Bantu Kak!'],
 ];
 
 export function jalankanModul(def, wadah, { keBeranda }) {
@@ -135,7 +135,7 @@ export function jalankanModul(def, wadah, { keBeranda }) {
         h('div', { class: 'sisi-jembatan' }, h('p', { class: 'label-kecil' }, 'Yang akan kamu pelajari'), h('p', {}, rmt.sehariHari.ke))),
       h('h3', {}, '🧰 Alat berpikir yang dipakai'),
       h('p', { class: 'baris-chip' }, ...rmt.alat.map((a) => h('span', { class: 'chip chip-alat' }, a)))),
-    kotakInfo('tips', '🧭 Saat latihan, kalau bingung pakai tombol “Butuh bantuan berpikir?”. ',
+    kotakInfo('tips', '🙋 Saat latihan, kalau bingung tekan tombol “Bantu Kak!”. ',
       'Pilih di mana kamu bingung: ① memahami soal, ② merencanakan, atau ③ memeriksa jawaban.'));
   }
 

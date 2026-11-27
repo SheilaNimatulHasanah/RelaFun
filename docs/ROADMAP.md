@@ -46,7 +46,7 @@ Centang `[x]` setiap tugas yang selesai. Kerjakan berurutan; setiap fase diakhir
 - [x] Modul 6 — Soal Cerita / Literasi.
 - [x] Halaman Rangkuman.
 
-## Fase 4b — Kerangka RMT & Pembimbing Berpikir (AI)
+## Fase 4b — Kerangka RMT & Bantu Kak! (AI)
 - [x] `backend/gemini.py` (klien REST Gemini) & `backend/pembimbing.py` (instruksi RMT + CLT, pengaman jawaban bocor, petunjuk cadangan) + `test_pembimbing.py`.
 - [x] Rute `POST /api/bimbingan`, tabel `bimbingan_ai`, kolom `skala_beban.strategi`, ekspor data.
 - [x] `components/pembimbingAI.js` menggantikan `hintBox.js` di latihan.

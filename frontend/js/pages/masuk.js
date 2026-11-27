@@ -47,6 +47,6 @@ export function halamanMasuk(wadah, { keBeranda }) {
       h('p', {}, 'Belajar relasi dan fungsi pelan-pelan, langkah demi langkah.')),
     formulir,
     kotakInfo('info', '🔒 Hanya nama panggilan yang disimpan. Data belajar dipakai untuk penelitian pengembangan media pembelajaran. ',
-      'Pertanyaanmu ke Pembimbing Berpikir dikirim ke layanan AI Google Gemini tanpa namamu, jadi jangan menulis data pribadi di sana.')));
+      'Pertanyaanmu ke Bantu Kak! dikirim ke layanan AI Google Gemini tanpa namamu, jadi jangan menulis data pribadi di sana.')));
   nama.focus();
 }

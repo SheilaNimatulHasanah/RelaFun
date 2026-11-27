@@ -340,7 +340,7 @@ export function tampilkanSoal(soal, { mode = 'latihan', jawabanAwal = null, onJa
         umpan.tampil('benar', '✅ Benar!', soal.pembahasan);
         tombolPembahasan.hidden = true;
       } else {
-        umpan.tampil('salah', '❌ Belum tepat.', pesanSalah(soal, jawaban, masukan), 'Coba lagi, atau minta bimbingan 🧭.');
+        umpan.tampil('salah', '❌ Belum tepat.', pesanSalah(soal, jawaban, masukan), 'Coba lagi, atau tanya Bantu Kak! 🙋.');
         pembimbing.tawarkanBantuan();
         if (percobaan >= 2 && pembahasan.hidden) tombolPembahasan.hidden = false;
       }

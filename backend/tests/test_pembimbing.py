@@ -1,4 +1,4 @@
-"""Tes Pembimbing Berpikir (RMT + cognitive load). Tidak pernah menghubungi Gemini sungguhan."""
+"""Tes Bantu Kak! (RMT + cognitive load). Tidak pernah menghubungi Gemini sungguhan."""
 
 import json
 
@@ -10,6 +10,7 @@ from backend.pembimbing import (
     PERTANYAAN_TAHAP,
     instruksi_sistem,
     jawaban_bocor,
+    konteks_soal,
     petunjuk_cadangan,
     rapikan_balasan,
     susun_permintaan,
@@ -32,6 +33,15 @@ def test_instruksi_memuat_rmt_dan_larangan_jawaban():
     for kata in ("INPUT", "ELABORASI", "OUTPUT", "Intensionalitas", "Transendensi",
                  "intrinsik", "ekstrinsik", "germane", "JANGAN PERNAH"):
         assert kata in teks
+
+
+def test_persona_bantu_kak_dan_konteks_halaman_topik():
+    teks = instruksi_sistem(*konteks_soal(SOAL_ANGKA))
+    assert 'Kamu adalah "Bantu Kak!"' in teks
+    assert "Konteks saat ini: halaman Latihan Modul 6, topik Soal Cerita" in teks
+    for aturan in ("apa yang sudah siswa pahami atau coba", "JANGAN langsung mengoreksi",
+                   "buntu", "Puji usaha", "3–4 kalimat", "menanyakan namamu"):
+        assert aturan in teks, aturan
 
 
 def test_permintaan_tidak_memuat_nama_siswa_dan_menandai_pesan_sebagai_data():
@@ -109,8 +119,10 @@ class AIPalsu:
         self.balasan = balasan
         self.galat = galat
         self.dipanggil = []
+        self.instruksi = []
 
     def buat_balasan(self, instruksi, isi):
+        self.instruksi.append(instruksi)
         self.dipanggil.append(isi[0]["parts"][0]["text"])
         if self.galat:
             raise GalatAI("mati")
@@ -140,6 +152,7 @@ def test_bimbingan_dari_gemini_disimpan(repo):
     data = respons.get_json()["data"]
     assert data["sumber"] == "gemini" and data["fase"] == "elaborasi"
     assert "Rina" not in ai.dipanggil[0]
+    assert "halaman Latihan Modul 0, topik Pemanasan Aljabar" in ai.instruksi[0]
     log = repo.ambil_tabel("bimbingan_ai")
     assert len(log) == 1 and log[0]["jawaban_benar"] is False and log[0]["pesan_siswa"] == "aku bingung"
 

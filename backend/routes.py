@@ -22,6 +22,7 @@ from .pembimbing import (
     TAHAP,
     instruksi_sistem,
     jawaban_bocor,
+    konteks_soal,
     petunjuk_cadangan,
     rapikan_balasan,
     susun_permintaan,
@@ -325,7 +326,7 @@ def _rapikan_riwayat(riwayat: Any) -> list[dict] | None:
 @api.post("/bimbingan")
 @perlu_masuk
 def bimbingan(siswa_id: str):
-    """Pembimbing Berpikir: bimbingan bertahap (RMT) untuk soal LATIHAN. Tidak pernah memberi jawaban akhir."""
+    """Bantu Kak!: bimbingan bertahap (RMT) untuk soal LATIHAN. Tidak pernah memberi jawaban akhir."""
     data = ambil_json()
     if not isinstance(data, dict):
         return gagal("Data tidak valid.")
@@ -359,7 +360,7 @@ def bimbingan(siswa_id: str):
     if klien_ai is not None:
         try:
             teks = klien_ai.buat_balasan(
-                instruksi_sistem(),
+                instruksi_sistem(*konteks_soal(soal)),
                 susun_permintaan(soal, tahap, jawaban, benar, pesan, riwayat, bantuan_ke),
             )
             balasan = rapikan_balasan(teks, tahap)

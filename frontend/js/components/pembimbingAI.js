@@ -1,4 +1,4 @@
-// Pembimbing Berpikir: bimbingan bertahap model Rigorous Mathematical Thinking (RMT).
+// Bantu Kak!: kakak pembimbing AI, bimbingan bertahap model Rigorous Mathematical Thinking (RMT).
 // Siswa memilih di fase mana ia bingung: ① Memahami soal (Input) → ② Merencanakan (Elaborasi)
 // → ③ Memeriksa jawaban (Output/Validasi). Server (Gemini) membalas SATU langkah kecil + satu
 // pertanyaan pengarah, tanpa jawaban akhir. Offline / AI mati → petunjuk tersimpan di HP.
@@ -52,7 +52,7 @@ export function buatPembimbing(soal, { ambilJawaban }) {
   const tombolBuka = h('button', {
     class: 'tombol tombol-pembimbing', type: 'button', 'aria-expanded': 'false',
     onclick: () => bukaPanel(!panel.hidden ? false : true),
-  }, '🧭 Butuh bantuan berpikir?');
+  }, '🙋 Bantu Kak!');
 
   const pesanPengantar = h('p', { class: 'pengantar-pembimbing' }, 'Di bagian mana kamu bingung? Pilih satu:');
   const tombolTahap = TAHAP.map((t) => h('button', {
@@ -63,7 +63,7 @@ export function buatPembimbing(soal, { ambilJawaban }) {
   const inputPesan = h('textarea', {
     class: 'input-pembimbing', rows: 2, maxlength: 300,
     placeholder: 'Atau tulis pertanyaanmu sendiri… (tidak perlu menulis nama)',
-    'aria-label': 'Pertanyaan untuk pembimbing',
+    'aria-label': 'Pertanyaan untuk Bantu Kak!',
   });
   const tombolKirim = h('button', {
     class: 'tombol tombol-sekunder', type: 'button',
@@ -82,7 +82,7 @@ export function buatPembimbing(soal, { ambilJawaban }) {
     h('summary', {}, 'Bimbingan sebelumnya'), daftarRiwayat);
   lipatanRiwayat.hidden = true;
 
-  const panel = h('section', { class: 'panel-pembimbing', 'aria-label': 'Pembimbing Berpikir' },
+  const panel = h('section', { class: 'panel-pembimbing', 'aria-label': 'Bantu Kak!' },
     pesanPengantar,
     h('div', { class: 'pilihan-tahap' }, ...tombolTahap),
     kotakBalasan,
@@ -94,7 +94,7 @@ export function buatPembimbing(soal, { ambilJawaban }) {
   function bukaPanel(buka = true) {
     panel.hidden = !buka;
     tombolBuka.setAttribute('aria-expanded', String(buka));
-    tombolBuka.textContent = buka ? '🧭 Tutup pembimbing' : '🧭 Butuh bantuan berpikir?';
+    tombolBuka.textContent = buka ? '🙋 Tutup Bantu Kak!' : '🙋 Bantu Kak!';
   }
 
   function tebakTahap() {
@@ -105,7 +105,7 @@ export function buatPembimbing(soal, { ambilJawaban }) {
   function aturSibuk(nilai) {
     sibuk = nilai;
     [...tombolTahap, tombolKirim].forEach((t) => { t.disabled = nilai; });
-    status.textContent = nilai ? 'Pembimbing sedang berpikir…' : '';
+    status.textContent = nilai ? 'Bantu Kak! sedang berpikir…' : '';
   }
 
   function tampilkan(balasan) {
@@ -115,7 +115,7 @@ export function buatPembimbing(soal, { ambilJawaban }) {
     ];
     if (balasan.pertanyaan) isi.push(h('p', { class: 'pertanyaan-pembimbing' }, `🤔 ${balasan.pertanyaan}`));
     isi.push(h('p', { class: 'sumber-balasan' },
-      balasan.sumber === 'gemini' ? 'Dibantu AI. AI bisa keliru: tetap periksa sendiri, ya.' : 'Petunjuk tersimpan.'));
+      balasan.sumber === 'gemini' ? 'Dari Bantu Kak! (AI). AI bisa keliru: tetap periksa sendiri, ya.' : 'Petunjuk tersimpan.'));
     kotakBalasan.replaceChildren(...isi);
     kotakBalasan.hidden = false;
   }
@@ -175,7 +175,7 @@ export function buatPembimbing(soal, { ambilJawaban }) {
     /** Dipanggil setelah jawaban belum tepat: buka panel & sarankan fase memeriksa (tanpa memanggil AI). */
     tawarkanBantuan() {
       if (panel.hidden) bukaPanel(true);
-      pesanPengantar.textContent = 'Jawabanmu belum tepat. Mau dibimbing? Pilih bagian yang membuatmu ragu:';
+      pesanPengantar.textContent = 'Jawabanmu belum tepat. Mau dibantu Kak? Pilih bagian yang membuatmu ragu:';
     },
   };
 }
